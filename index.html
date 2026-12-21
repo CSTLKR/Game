@@ -74,8 +74,15 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
   <p style="font-size:12px">Левый палец — бег, правый — камера, ⚡ ускорение, 🔫 огонь, 💨 уклон</p>
   <p id="tot" style="font-size:16px;color:#2fd1b5"></p><p id="qlist" style="font-size:14px;line-height:1.5;color:#cfe9e4"></p>
   <button id="go">В Зону</button>
+  <button id="lbBtn">🏆 Лидеры</button>
   <button id="walBtn">💳 Кошелёк Solana</button>
   <p id="net" style="font-size:12px;color:#7d9a94"></p>
+</div>
+<div class="scr" id="lb" style="display:none">
+  <h1>Лидеры</h1>
+  <p id="lbMsg" style="font-size:13px;color:#9fb8b3"></p>
+  <ol id="lbList" style="list-style:none;margin:0 0 12px;padding:0;width:min(340px,90vw);max-height:55vh;overflow-y:auto;touch-action:pan-y;font-size:14px"></ol>
+  <button id="lbBack">Назад</button>
 </div>
 <div class="scr" id="wal" style="display:none">
   <h1>Кошелёк Solana</h1>
@@ -749,6 +756,21 @@ $('walSave').onclick=async()=>{
   try{const d=await api('wallet',{wallet:a});wallet=d.wallet;showWallet();walMsg('Кошелёк сохранён ✔','#2fd1b5')}
   catch(e){const M={locked:'Приём кошельков закрыт.',wallet_taken:'Этот адрес уже привязан к другому игроку.',bad_wallet:'Неверный адрес Solana.',bad_auth:'Сессия устарела — перезапусти игру в Telegram.'};
     walMsg(M[e.code]||'Не удалось сохранить. Проверь связь и попробуй ещё раз.','#e5484d')}};
+/* ----- лидерборд ----- */
+function lbRow(p){const li=document.createElement('li');
+  li.style.cssText='display:flex;gap:10px;padding:7px 10px;border-bottom:1px solid #ffffff1a;text-align:left'+(p.me?';color:#2fd1b5;font-weight:bold':'');
+  [[p.rank,'width:34px'],[p.name||'Сталкер','flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis'],[p.total,'']].forEach(([t,c])=>{const e=document.createElement('span');e.textContent=t;e.style.cssText=c;li.appendChild(e)});
+  return li}
+$('lbBtn').onclick=async()=>{$('start').style.display='none';$('lb').style.display='flex';$('lbList').textContent='';
+  const msg=t=>$('lbMsg').textContent=t;
+  if(!tg){msg('Таблица лидеров доступна при игре через Telegram.');return}
+  msg('Загружаю…');
+  try{await syncNow();const d=await api('top');$('lbList').textContent='';
+    d.top.forEach(p=>$('lbList').appendChild(lbRow(p)));
+    if(d.me&&!d.top.some(p=>p.me))$('lbList').appendChild(lbRow(d.me));
+    msg(d.top.length?'По всем накопленным Point':'Пока никого нет. Собери первые Point!')}
+  catch(e){msg('Не удалось загрузить таблицу. Нажми «Назад» и попробуй ещё раз.')}};
+$('lbBack').onclick=()=>{$('lb').style.display='none';$('start').style.display='flex'};
 setInterval(()=>syncNow(),15000);
 addEventListener('pagehide',()=>syncNow(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow(true)});
