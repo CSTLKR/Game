@@ -61,8 +61,8 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
 <button id="snd">Звук вкл</button><button id="menuBtn">☰ Меню</button><button id="sprBtn">⚡</button><button id="atkBtn">🔫</button><button id="dgBtn">💨</button><div id="joy"><div id="knob"></div></div>
 <div class="scr" id="start">
   <h1>CryptoStalker</h1>
-  <p>Зона полна потерянных токенов Point. В домах спрятаны тайники с крупной наградой. Найди их по лучам света и компасу, обходи фиолетовые аномалии — они сжигают заряд костюма.</p>
-  <p style="font-size:13px">Телефон: левый палец — бег, правый — камера, ⚡ ускорение, 🔫 выстрел (удерживай для очереди; целься поворотом камеры: пуля летит туда, куда смотрит крестик), 💨 уклон (короткая неуязвимость: жми в момент замаха зверя). ПК: WASD и мышь, Shift — бег, пробел — выстрел, E — уклон. Патроны лежат в ящиках по Зоне и выпадают из зверей — береги их. Медведи разные: быстрый медвежонок, обычный и огромный матёрый, за победу падают Point. Ночью выходят волки. Аптечки редкие, у костров HP растёт быстрее и звери не подходят. Через реку есть мост, а в воде тебя слышно.</p>
+  <p style="font-size:14px">Ищи токены Point и тайники по лучам света. Берегись аномалий и зверей!</p>
+  <p style="font-size:12px">Левый палец — бег, правый — камера, ⚡ ускорение, 🔫 огонь, 💨 уклон</p>
   <p id="tot" style="font-size:16px;color:#2fd1b5"></p><p id="qlist" style="font-size:14px;line-height:1.5;color:#cfe9e4"></p>
   <button id="go">В Зону</button>
   <button id="walBtn">💳 Кошелёк Solana</button>
@@ -963,7 +963,7 @@ loop();
 </script>
 <script>
 /* ===== CS+ : bloom, награда, улучшения, скины, шаринг ===== */
-const BOT=''; // <-- username бота без @ (для реф-ссылки), напр. 'CryptoStalkerBot'
+const BOT='cryptostalker_game_bot'; // <-- username бота без @ (для реф-ссылки), напр. 'CryptoStalkerBot'
 (function(){
 const ls=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const K=n=>'cs_'+n+'_'+uid;
@@ -996,13 +996,13 @@ const nextStreak=()=>dly.last===yest()?dly.streak+1:(dly.last===today()?dly.stre
 const reward=s=>s%7===0?500:50*(((s-1)%7)+1);
 /* --- UI --- */
 const box=document.createElement('div');box.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:360px';
-const mk=(t,f)=>{const b=document.createElement('button');b.className='ghost';b.style.cssText+=';font-size:14px!important;padding:9px 12px!important';b.onclick=f;box.appendChild(b);return b};
+const mk=(t,f)=>{const b=document.createElement('button');b.className='ghost';b.style.cssText+=';font-size:14px!important;padding:9px 12px!important';b.textContent=t;b.onclick=f;box.appendChild(b);return b};
 const spendable=()=>total-spent;
 const bD=mk('',()=>{if(dly.last===today())return;const s=nextStreak(),r=reward(s);dly={last:today(),streak:s};lset(K('dly'),dly);total+=r;saveTotal(r);try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')}catch(e){}ui()});
 const bU=mk('',()=>{if(up>=10||spendable()<UC())return;spent+=UC();up++;lset(K('sp'),spent);lset(K('up'),up);ui()});
 const bS=mk('',()=>{let n=skin;for(let i=1;i<=SK.length;i++){const k=(skin+i)%SK.length;if(total>=SK[k][1]){n=k;break}}skin=n;lset(K('skin'),skin);applySkin();ui()});
 const bF=mk('📤 Позвать друзей',share);
-function link(){return BOT?('https://t.me/'+BOT+'?start=ref_'+uid):location.href.split('?')[0]}
+function link(){return BOT?('https://t.me/'+BOT+'?startapp=ref_'+uid):location.href.split('?')[0]}
 function share(){const u='https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent('Я набрал '+total+' Point в CryptoStalker. Залетай в Зону, аирдроп ждёт!');try{tg?tg.openTelegramLink(u):window.open(u,'_blank')}catch(e){window.open(u,'_blank')}}
 function ui(){const t=dly.last===today();bD.textContent=t?'🎁 Награда получена (серия '+dly.streak+')':'🎁 День '+nextStreak()+': +'+reward(nextStreak());bD.style.opacity=t?.5:1;
  bU.textContent=up>=10?'⬆ Множитель ×'+MULT().toFixed(1)+' (макс.)':'⬆ Множитель ×'+MULT().toFixed(1)+' → '+UC()+' Point';bU.style.opacity=(up<10&&spendable()>=UC())?1:.5;
