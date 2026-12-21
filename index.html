@@ -58,6 +58,15 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
 .scr .ghost.on{border-color:#2fd1b5!important;background:#2fd1b533!important}
 #go{width:min(100%,320px);font-size:23px;padding:16px;text-transform:uppercase;letter-spacing:2px;background:linear-gradient(135deg,#5ff0d2,#1fb89d);box-shadow:0 8px 26px #2fd1b566}
 #qlist{width:min(100%,320px);box-sizing:border-box;padding:10px 14px;border-radius:16px;background:#ffffff0a;border:1px solid #ffffff14}
+/* компактное меню: всё на одном экране */
+#start{gap:7px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+#start h1{font-size:30px}
+#start p{line-height:1.3!important}
+#start button{margin:0}
+#start .ghost{font-size:13px!important;padding:8px 10px!important}
+#start #go{font-size:19px;padding:12px}
+#start .row{display:flex;gap:8px;justify-content:center;width:100%;max-width:360px}
+#start .row button{flex:1}
 </style>
 </head>
 <body>
@@ -74,8 +83,8 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
   <p style="font-size:12px">Левый палец — бег, правый — камера, ⚡ ускорение, 🔫 огонь, 💨 уклон</p>
   <p id="tot" style="font-size:16px;color:#2fd1b5"></p><p id="qlist" style="font-size:14px;line-height:1.5;color:#cfe9e4"></p>
   <button id="go">В Зону</button>
-  <button id="lbBtn">🏆 Лидеры</button>
-  <button id="walBtn">💳 Кошелёк Solana</button>
+  <div class="row"><button class="ghost" id="lbBtn">🏆 Лидеры</button>
+  <button class="ghost" id="walBtn">💳 Кошелёк Solana</button></div>
   <p id="net" style="font-size:12px;color:#7d9a94"></p>
 </div>
 <div class="scr" id="lb" style="display:none">
@@ -579,7 +588,7 @@ function hurtWolf(w,dmg){w.hp-=dmg;w.hit=.3;w.stun=.1;const dx=w.g.position.x-P.
  if(w.hp<=0){w.dead=true;w.dt=0;addPts(3);toast('Волк повержен! +3 Point','#ffd34a');qAdd('wf',1);snarlSnd();dropAmmo(w.g,.35,6);if(Math.random()<.08)mkMed({x:w.g.position.x,z:w.g.position.z},true)}}
 function wolvesUpd(dt){const night=dayK<.28;if(night&&!wolfOn){wolfOn=true;wolfSpawn()}
  if(wolfOn&&dayK>.5){wolfOn=false;wolves.forEach(w=>{w.g.visible=false;w.dead=true})}
- if(!wolfOn)return;const px=P.position.x,pz=P.position.z,cw=v=>Math.max(-WORLD+4,Math.min(WORLD-4,v)),nfP=nearFire(px,pz,9);
+ if(!wolfOn)return;const px=P.position.x,pz=P.position.z,cw=v=>Math.max(-WORLD+4,Math.min(WORLD-4,v)),nfP=inShelter||nearFire(px,pz,9);
  for(const w of wolves){const g=w.g;
   if(w.dead){w.dt+=dt;g.rotation.z=Math.min(1.5,w.dt*5);if(w.dt>4)g.visible=false;continue}
   const dx=px-g.position.x,dz=pz-g.position.z,d=Math.hypot(dx,dz)||1;w.stun=Math.max(0,w.stun-dt);w.hit=Math.max(0,w.hit-dt);w.cd-=dt;
@@ -680,7 +689,7 @@ function bearsUpd(dt){const cw=v=>Math.max(-WORLD+4,Math.min(WORLD-4,v));
       if(b.dt>30&&Math.hypot(P.position.x-b.hx,P.position.z-b.hz)>30)respawn(b);
       continue}
     const px=P.position.x,pz=P.position.z,d=Math.hypot(px-g.position.x,pz-g.position.z);let mv=0,tx=0,tz=0;
-    b.stun=Math.max(0,b.stun-dt);b.hit=Math.max(0,b.hit-dt);const nf=nearFire(px,pz,8),aggro=(spd>.1&&inWater(px,pz))?32:14;if(nf&&b.st===2){b.st=0;b.idle=2}
+    b.stun=Math.max(0,b.stun-dt);b.hit=Math.max(0,b.hit-dt);const nf=inShelter||nearFire(px,pz,8),aggro=(spd>.1&&inWater(px,pz))?32:14;if(nf&&b.st===2){b.st=0;b.idle=2}
     if(b.stun<=0){
       if(b.st===2){if(d>(aggro>20?38:20)){b.st=0;b.idle=rnd(1,3)}else{tx=px;tz=pz;mv=d>2.2*b.ty.rg?b.ty.spd:0}}
       else if(d<aggro&&!nf){b.st=2;voice(b,'call');toast(b.ty.n+'!','#e5484d')}
@@ -705,6 +714,7 @@ function bearsUpd(dt){const cw=v=>Math.max(-WORLD+4,Math.min(WORLD-4,v));
     b.mats.forEach(m=>m.emissive.setRGB(f*.85,f*.04,f*.04));g.scale.setScalar(b.ty.sc*(1+f*.08))}}
 
 // state
+let inShelter=false;
 let camD=9,lastSt=0,hp=100,score=0,run=false,yaw=0,pitch=0.35,ph=0,spd=0,ax=0;
 /* ===== Telegram + Supabase ===== */
 const API_URL='https://ajflrlautrsfewtsrxdf.supabase.co/functions/v1/game'; // <-- ВСТАВЬ СВОЙ АДРЕС (см. SETUP.md)
@@ -771,6 +781,13 @@ $('lbBtn').onclick=async()=>{$('start').style.display='none';$('lb').style.displ
     msg(d.top.length?'По всем накопленным Point':'Пока никого нет. Собери первые Point!')}
   catch(e){msg('Не удалось загрузить таблицу. Нажми «Назад» и попробуй ещё раз.')}};
 $('lbBack').onclick=()=>{$('lb').style.display='none';$('start').style.display='flex'};
+/* если экран низкий, меню уменьшается, пока не поместится */
+function fitMenu(){const m=$('start');if(m.style.display==='none')return;let z=1;
+  const set=()=>[...m.children].forEach(c=>c.style.zoom=z);set();
+  while(z>.6&&m.scrollHeight>m.clientHeight+1){z-=.04;set()}}
+new MutationObserver(fitMenu).observe($('start'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(fitMenu).observe($('start'),{attributes:true,attributeFilter:['style']});
+addEventListener('resize',fitMenu);setTimeout(fitMenu,0);
 setInterval(()=>syncNow(),15000);
 addEventListener('pagehide',()=>syncNow(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow(true)});
@@ -974,7 +991,7 @@ function loop(){
     $('warn').style.opacity=inA?0.5+0.3*Math.sin(time*20):Math.max(0,hurtT)*.6;hurtT-=dt*2;
     if(inA&&Math.random()<dt*8){beep(120,0.08);burst(2800,.05,.07,'highpass')}
     $('hp').style.width=Math.max(0,hp)+'%';$('hp').style.background=hp<35?'var(--red)':'var(--teal)';
-    if(hp<=0){run=false;$('warn').style.opacity=0;$('over').querySelector('h1').textContent=lastDmg==='bear'?'Медведь тебя достал':lastDmg==='wolf'?'Волки тебя достали':'Костюм сгорел';
+    if(hp<=0){run=false;$('warn').style.opacity=0;$('over').querySelector('h1').textContent=lastDmg==='blow'?'Тебя накрыл выброс':lastDmg==='bear'?'Медведь тебя достал':lastDmg==='wolf'?'Волки тебя достали':'Костюм сгорел';
       if(score>best){best=score;saveBest()}
       $('res').textContent='Собрано: '+score+' Point. Рекорд: '+best+' Point. Всего накоплено: '+total+' Point.';showBest();syncNow();$('over').style.display='flex';$('menuBtn').style.display='none';$('sprBtn').style.display=$('atkBtn').style.display=$('dgBtn').style.display='none';overSnd()}
     // coins
@@ -1277,6 +1294,48 @@ const _bu=bearsUpd;bearsUpd=function(dt){_bu(dt);for(const b of bears){if(b.dead
  if(b.vt<0){b.vt=rnd(5,12);const p=b.g.position;if(Math.hypot(p.x-P.position.x,p.z-P.position.z)<40)voice(b,'idle')}}};
 /* заготовить звуки заранее, чтобы не было рывков в бою */
 ['go','again'].forEach(id=>$(id).addEventListener('click',()=>{if(!setup())return;Object.keys(DEF).forEach((k,i)=>setTimeout(()=>buf(k),200+i*120))}));
+})();
+</script>
+<script>
+/* ===== Выброс и укрытие в домах ===== */
+(function(){
+const WARN=30,BLOW=12,DPS=18,calm=first=>first?100:rnd(150,230);
+let ph=0,t=calm(true),beat=0; /* ph: 0 тихо, 1 сирена, 2 выброс */
+const sky=document.createElement('div');sky.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 30%,#ff7a3055,#b00d1acc)';
+const bn=document.createElement('div');bn.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translateX(-50%);pointer-events:none;display:none;white-space:nowrap;text-align:center;font-weight:700;font-size:15px;line-height:1.5;color:#fff;background:#7a0c12dd;border-radius:10px;padding:8px 14px';
+document.body.insertBefore(sky,$('toast'));document.body.appendChild(bn);
+const hide=()=>{bn.style.display='none';sky.style.opacity=0};
+/* кто в доме, того не достать; и стрелять из укрытия нельзя */
+const _dm=dmgPlayer;dmgPlayer=function(n,src,a){return inShelter?false:_dm(n,src,a)};
+const guard=f=>function(x,d){if(inShelter){toast('Из укрытия не стреляют','#9fb8b3');return}return f(x,d)};
+hurtBear=guard(hurtBear);hurtWolf=guard(hurtWolf);
+function pushOut(o){const p=o.g.position;for(const h of hlist){const dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz)||1,m=h.w*.75+1.2;if(d<m){p.x=h.x+dx/d*m;p.z=h.z+dz/d*m}}}
+function guide(){let h=null,d=1e9;for(const q of hlist){const l=Math.hypot(q.x-P.position.x,q.z-P.position.z);if(l<d){d=l;h=q}}
+ if(!h)return'';const dx=h.x-P.position.x,dz=h.z-P.position.z,a=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));
+ return'Дом <span style="display:inline-block;transform:rotate('+a+'rad)">⬆</span> '+Math.round(d)+' м'}
+const _wu=wolvesUpd;wolvesUpd=function(dt){
+ inShelter=hlist.some(h=>Math.abs(P.position.x-h.x)<h.w/2-.2&&Math.abs(P.position.z-h.z)<h.w/2-.2);
+ _wu(dt);
+ bears.forEach(b=>{if(!b.dead)pushOut(b)});wolves.forEach(w=>{if(!w.dead)pushOut(w)});
+ t-=dt;beat-=dt;
+ if(t<=0){
+  if(ph===0){ph=1;t=WARN;beat=0}
+  else if(ph===1){ph=2;t=BLOW;beat=0}
+  else{ph=0;t=calm();hide();toast('Выброс закончился','#2fd1b5')}
+ }
+ if(ph===0)return;
+ bn.style.display='block';
+ bn.innerHTML=(ph===1?'☢ Выброс через '+Math.ceil(t)+' с':'☢ ВЫБРОС! '+Math.ceil(t)+' с')+'<br>'+(inShelter?'Ты в укрытии':guide());
+ if(ph===1){sky.style.opacity=.35*(1-t/WARN);if(beat<=0){beat=2;tone(420,.9,'sawtooth',.09,0,880);tone(880,.9,'sawtooth',.09,.9,420)}}
+ else{sky.style.opacity=(inShelter?.3:.7)+.15*Math.random();shake=Math.max(shake,inShelter?.12:.35);
+  if(beat<=0){beat=.5+Math.random()*.5;burst(180,.7,.5,'lowpass')}
+  if(!inShelter){hp-=DPS*dt;hurtT=1;lastDmg='blow'}}
+};
+const _rb=resetBears;resetBears=function(){_rb();ph=0;t=calm(true);inShelter=false;hide()};
+setInterval(()=>{if(!run)hide()},300);
+/* дома на мини-карте, во время выброса мигают */
+const _mm=minimap;minimap=function(){_mm();const k=104/(WORLD*2);mm.fillStyle=ph&&Math.floor(Date.now()/300)%2?'#fff':'#4aa8ff';
+ hlist.forEach(h=>mm.fillRect((h.x+WORLD)*k-2.5,(h.z+WORLD)*k-2.5,5,5))};
 })();
 </script>
 </body>
