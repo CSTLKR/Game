@@ -29,6 +29,7 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
 #fx{position:fixed;inset:0;pointer-events:none}
 #fx::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,#000b 135%)}
 #fx::after{content:"";position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@media (pointer:coarse){#fx::after{display:none}}
 #bar2{width:140px;height:5px;background:#222;margin-top:3px;border:1px solid #3a4a47}#st{height:100%;width:100%;background:var(--btc)}
 #sprBtn{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);width:72px;height:72px;padding:0;border-radius:50%;font-size:30px;background:#0b0f10aa;color:var(--btc);border:2px solid var(--btc);display:none;touch-action:none}
 #menuBtn{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 122px);padding:6px 12px;font-size:14px;background:#0b0f10aa;color:#cfe9e4;border:1px solid #3a4a47;border-radius:2px;font-weight:400;display:none}
@@ -975,7 +976,7 @@ window.cs_TM=TM;window.cs_render=function(){
  if(!ok){ren.toneMapping=T.ACESFilmicToneMapping;return ren.render(scene,cam)}
  const sz=ren.getSize(new T.Vector2()),key=sz.x+'x'+sz.y+'@'+ren.getPixelRatio();
  if(!comp){const rt=new T.WebGLRenderTarget(sz.x,sz.y,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
-  comp=new T.EffectComposer(ren,rt);comp.addPass(new T.RenderPass(scene,cam));bl=new T.UnrealBloomPass(new T.Vector2(sz.x,sz.y),.15,.4,.95);comp.addPass(bl);comp.addPass(new T.ShaderPass(TM));sk=key}
+  comp=new T.EffectComposer(ren,rt);comp.addPass(new T.RenderPass(scene,cam));bl=new T.UnrealBloomPass(new T.Vector2(sz.x,sz.y),.15,.4,.95);comp.addPass(bl);comp.addPass(new T.ShaderPass(TM))}
  if(key!==sk){comp.setPixelRatio(ren.getPixelRatio());comp.setSize(sz.x,sz.y);sk=key}
  ren.toneMapping=T.ACESFilmicToneMapping;comp.render();
 };
