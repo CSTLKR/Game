@@ -2022,10 +2022,10 @@ let last=performance.now();
   else for(let i=0;i<6;i++){const a=Math.random()*6.28,r=i?2+Math.random()*7:0,px=P.position.x+Math.cos(a)*r,pz=P.position.z+Math.sin(a)*r;fx.push({m:ring(1.8,0xff3b3b,px,pz),x:px,z:pz,t:0})}}
  for(let i=fx.length-1;i>=0;i--){const q=fx[i];q.t+=dt;const d=Math.hypot(P.position.x-q.x,P.position.z-q.z);let end=false;
   if(q.wave){const r=1+q.t*9;q.m.scale.set(r,r,1);q.m.position.y=hf(P.position.x,P.position.z)+.3;
-   if(!q.done&&Math.abs(d-r)<1){q.done=1;dmgPlayer(12,'whale',{})}end=r>26}
+   if(!q.done&&Math.abs(d-r)<1){q.done=1;dmgPlayer(12,'whale',{g:W})}end=r>26}
   else{if(q.t>.9&&!q.c){q.c=new T.Mesh(new T.BoxGeometry(.7,3,.7),new T.MeshBasicMaterial({color:0xff3b3b}));q.m.add(q.c);q.c.rotation.x=-Math.PI/2}
    if(q.c)q.c.position.z=-Math.max(1.5,12-(q.t-.9)*35);
-   if(q.t>1.2){if(d<1.8)dmgPlayer(10,'whale',{});end=true}}
+   if(q.t>1.2){if(d<1.8)dmgPlayer(3,'whale',{g:q.m});end=true}}
   if(end){scene.remove(q.m);fx.splice(i,1)}}
 })(last);
 const _st=start;const reset=()=>{killed=false;off()};$('go').onclick=$('again').onclick=()=>{reset();_st()};
