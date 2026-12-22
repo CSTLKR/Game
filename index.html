@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>CryptoStalker</title>
-<meta name="claude:search" content="Мобильная 3D-игра от третьего лица про криптосталкера в капюшоне и противогазе. Нужно бегать по заражённой Зоне, собирать токены Point и обходить аномалии. Дневная Зона с горами, лесом, травой и заброшенными домами в духе S.T.A.L.K.E.R.">
+<meta name="claude:search" content="Мобильная 3D-игра от третьего лица про криптосталкера в капюшоне и противогазе. Нужно бегать по заражённой Зоне, собирать токены Point и обходить аномалии. Зимняя Зона с новогодней ёлкой и снеговиками, с горами, лесом, травой и заброшенными домами в духе S.T.A.L.K.E.R.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 /* ===== Языки RU / EN / UA ===== */
@@ -77,7 +77,7 @@ const D=`КРИПТОБИРЖА|CRYPTO EXCHANGE|КРИПТОБІРЖА
 Ночь|Night|Ніч
 Ясно|Clear|Ясно
 Пасмурно|Cloudy|Хмарно
-Дождь|Rain|Дощ
+Снег|Snow|Сніг
 Графика:|Graphics:|Графіка:
 Авто|Auto|Авто
 Низкая|Low|Низька
@@ -222,7 +222,7 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
   <p id="tot" style="font-size:16px;color:#2fd1b5"></p><p id="qlist" style="font-size:14px;line-height:1.5;color:#cfe9e4"></p>
   <button id="go">В Зону</button>
   <div class="row"><button class="ghost" id="lbBtn">🏆 Лидеры</button>
-  <button class="ghost" id="walBtn">💳 Кошелёк Solana</button></div>
+  <button class="ghost" id="walBtn" style="display:none">💳 Кошелёк Solana</button></div>
   <p id="net" style="font-size:12px;color:#7d9a94"></p>
 </div>
 <div class="scr" id="lb" style="display:none">
@@ -389,7 +389,7 @@ const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64
 const _gm={},glowMat=c=>_gm[c]||(_gm[c]=new T.SpriteMaterial({map:glowTex,color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));
 const wallTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#d6d6d6';x.fillRect(0,0,128,128);for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?'#00000014':'#ffffff10';x.fillRect(Math.random()*128,Math.random()*128,rnd0(1,5),rnd0(1,3))}x.fillStyle='#0000001c';for(let y=0;y<128;y+=16)x.fillRect(0,y,128,1);for(let i=0;i<10;i++){x.fillStyle='#2a2a2a18';x.fillRect(Math.random()*128,0,rnd0(2,7),rnd0(30,128))}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,1.3);return t})();
 // world objects
-const obs=[],bobs=[],zones=[],stashes=[],hlist=[];
+const obs=[{x:0,z:0,r:3.2}],bobs=[],zones=[{x:0,z:0,r:11}],stashes=[],hlist=[];
 const inH=(h,p)=>{const dx=p.x-h.x,dz=p.z-h.z,c=Math.cos(h.rot||0),s=Math.sin(h.rot||0);return Math.abs(dx*c-dz*s)<h.w/2-.2&&Math.abs(dx*s+dz*c)<(h.d||h.w)/2-.2};
 function spotF(min,pad){let p;do{p=spot(min)}while(obs.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<o.r+pad)||zones.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<o.r+pad));return p}
 const pal=[0xb9a98a,0x9a8f7d,0x8d6e55,0xa7a79d,0x7d8a78],rfm=[0x8a3b2e,0x5a4a3c,0x6b6f73];
@@ -1255,7 +1255,7 @@ function howlSnd(){tone(300,1.3,'sine',.03,0,560);tone(560,1.5,'sine',.028,1.3,3
 let tt;function toast(s,c){const t=$('toast');t.textContent=s;t.style.color=c;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,700)}
 
 let paused=false,stam=100,sprHold=false,tired=false;
-function start(){initAudio();resetBears();startSnd();paused=false;$('pause').style.display='none';$('menuBtn').style.display='block';$('sprBtn').style.display=$('atkBtn').style.display=$('dgBtn').style.display='block';bears.forEach(b=>{b.g.position.x=b.hx;b.g.position.z=b.hz;b.st=0;b.idle=rnd(1,3);b.cd=1});hurtT=0;stam=100;tired=false;hp=100;ammo=WP.start;atkHold=false;setAm();renderQ();score=0;P.position.set(0,0,0);yaw=0;run=true;$('sc').textContent=0;$('hp').style.width='100%';$('start').style.display=$('over').style.display='none'}
+function start(){initAudio();resetBears();startSnd();paused=false;$('pause').style.display='none';$('menuBtn').style.display='block';$('sprBtn').style.display=$('atkBtn').style.display=$('dgBtn').style.display='block';bears.forEach(b=>{b.g.position.x=b.hx;b.g.position.z=b.hz;b.st=0;b.idle=rnd(1,3);b.cd=1});hurtT=0;stam=100;tired=false;hp=100;ammo=WP.start;atkHold=false;setAm();renderQ();score=0;P.position.set(0,0,10);yaw=0;run=true;$('sc').textContent=0;$('hp').style.width='100%';$('start').style.display=$('over').style.display='none'}
 $('go').onclick=start;$('again').onclick=start;
 function openPause(){if(!run||paused)return;run=false;paused=true;$('warn').style.opacity=0;joy.id=null;joy.x=joy.y=0;$('joy').style.display='none';look.id=null;sprHold=false;$('pause').style.display='flex';try{if(AC)AC.suspend()}catch(e){}}
 function resumeGame(){if(!paused)return;paused=false;$('pause').style.display='none';run=true;try{if(AC)AC.resume()}catch(e){}}
@@ -1357,7 +1357,7 @@ function env(dt){
     birdT-=dt;if(birdT<0){birdT=rnd(1.2,4);if(d>.4&&wet<.5){const q=Math.random();q<.35?birdSnd():q<.65?trillSnd():warbleSnd()}else if(d>.4&&wet<.8&&Math.random()<.4)birdSnd()}
     bugT-=dt;if(bugT<0){if(d>.5&&wet<.6){bugT=rnd(.8,2.5);grasshopperSnd()}else if(d<.35&&wet<.5){bugT=rnd(.5,1.8);cricketSnd()}else bugT=2}}
   gustTgt=Math.max(0,gustTgt-dt*.08);gustV+=(gustTgt-gustV)*dt*1.5;
-  envT-=dt;if(envT<0){envT=.5;$('env').textContent=(d>.6?'День':d>.15?(Math.cos(a)>0?'Рассвет':'Закат'):'Ночь')+' · '+['Ясно','Пасмурно','Дождь'][wx]}
+  envT-=dt;if(envT<0){envT=.5;$('env').textContent=(d>.6?'День':d>.15?(Math.cos(a)>0?'Рассвет':'Закат'):'Ночь')+' · '+['Ясно','Пасмурно','Снег'][wx]}
 }
 
 const clock=new T.Clock();let time=0;
@@ -1802,6 +1802,70 @@ setInterval(()=>{if(!run)hide()},300);
 /* дома на мини-карте, во время выброса мигают */
 const _mm=minimap;minimap=function(){_mm();const k=104/(WORLD*2);mm.fillStyle=ph&&Math.floor(Date.now()/300)%2?'#fff':'#4aa8ff';
  hlist.forEach(h=>h.ex||mm.fillRect((h.x+WORLD)*k-2.5,(h.z+WORLD)*k-2.5,5,5))};
+})();
+</script>
+<script>
+/* ===== Зимняя локация ===== */
+(function(){
+const white=new T.Color(0xeaf2fa);
+/* снежная земля */
+{const x=gc.getContext('2d');x.fillStyle='#e4ecf4';x.fillRect(0,0,128,128);
+ for(let i=0;i<1400;i++){x.fillStyle=Math.random()<.5?'#f4f8fc':'#d3dfea';x.fillRect(Math.random()*128,Math.random()*128,2,2)}gt.needsUpdate=true}
+/* снег на том, что смотрит вверх; k — общий иней */
+const done=new Set();
+function frost(g,k,up){const c=g.attributes.color,n=g.attributes.normal;if(!c||!n||done.has(g))return;done.add(g);const q=new T.Color();
+ for(let i=0;i<c.count;i++){q.setRGB(c.getX(i),c.getY(i),c.getZ(i)).lerp(white,Math.min(1,k+up*sm(.15,.7,n.getY(i))));c.setXYZ(i,q.r,q.g,q.b)}c.needsUpdate=true}
+frost(gg,.85,0);
+scene.traverse(o=>{if(o.isMesh&&(o.material===tmat||o.material===bld||o.userData.nocast))frost(o.geometry,.12,.8)});
+tuft.visible=flw.visible=false;
+scene.traverse(o=>{if(o.isMesh&&o.renderOrder===2)o.visible=false}); /* кувшинки */
+roofM.forEach(m=>{m.map=null;m.color.copy(white);m.needsUpdate=true});
+/* замёрзшая на вид река, зимнее небо */
+wU.cD.value.set(0x6f9fc0);wU.cS.value.set(0xcfe6f2);
+hemi.groundColor.set(0x9fb2c8);ren.toneMappingExposure=1.12;
+/* ёлка */
+const M2=c=>new T.MeshLambertMaterial({color:c}),B=c=>new T.MeshBasicMaterial({color:c,fog:false});
+const add=(p,g,m,x,y,z)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=true;p.add(q);return q};
+const tree=new T.Group();tree.position.set(0,hf(0,0),0);scene.add(tree);
+add(tree,new T.CylinderGeometry(.5,.65,2,10),M2(0x5a3a22),0,1,0);
+const lights=[],cols=[0xff3b3b,0xffd23a,0x3ad1ff,0x6bff6b,0xff6bd6].map(B),ball=new T.SphereGeometry(.17,8,6);
+for(let i=0;i<5;i++){const r=4-i*.66,h=3.2-i*.22,y=2.9+i*1.55;
+ add(tree,new T.ConeGeometry(r,h,14),M2(i%2?0x1f6b3a:0x17582f),0,y,0);
+ add(tree,new T.ConeGeometry(r*.45,h*.42,14),M2(0xeef5fb),0,y+h*.31,0);
+ const n=Math.round(r*5);for(let j=0;j<n;j++){const a=j/n*6.2832+i,v=.12+.16*(j%2),rr=r*(1-v)+.08;
+  lights.push(add(tree,ball,cols[(i+j)%5],Math.cos(a)*rr,y-h/2+h*v,Math.sin(a)*rr))}}
+const star=new T.Shape();for(let i=0;i<10;i++){const a=i*.6283+1.5708,r=i%2?.34:.8;star[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+add(tree,new T.ExtrudeGeometry(star,{depth:.2,bevelEnabled:false}),B(0xffd84a),0,11,-.1);
+const glow=new T.Sprite(glowMat(0xffc94a));glow.position.y=11;glow.scale.setScalar(4);tree.add(glow);
+/* подарки */
+for(let i=0;i<9;i++){const a=i*.7,r=3+(i%2)*.35,s=.55+(i%3)*.15,g=new T.Group();g.position.set(Math.cos(a)*r,s/2,Math.sin(a)*r);g.rotation.y=a;tree.add(g);
+ add(g,new T.BoxGeometry(s,s,s),M2([0xc8323c,0x2f6fd0,0x8a4ac8][i%3]),0,0,0);
+ const rm=M2(0xffd84a);add(g,new T.BoxGeometry(s*.16,s+.03,s+.03),rm,0,0,0);add(g,new T.BoxGeometry(s+.03,s+.03,s*.16),rm,0,0,0)}
+/* снеговики: 6 вокруг ёлки, смотрят наружу, ещё 14 по карте */
+const sw=M2(0xf7fbff),coal=M2(0x1a1a1a),nose=M2(0xf07a1a),stick=M2(0x5a3a22),red=M2(0xc8323c);
+function snowman(x,z,ry){const g=new T.Group();g.position.set(x,hf(x,z),z);g.rotation.y=ry;scene.add(g);
+ [[.75,.65],[.52,1.65],[.36,2.4]].forEach(([r,y])=>add(g,new T.SphereGeometry(r,16,12),sw,0,y,0));
+ [-.13,.13].forEach(e=>add(g,new T.SphereGeometry(.05,8,6),coal,e,2.5,.32));
+ [1.45,1.7,1.95].forEach(y=>add(g,new T.SphereGeometry(.06,8,6),coal,0,y,.51));
+ add(g,new T.ConeGeometry(.07,.42,8),nose,0,2.4,.52).rotation.x=1.5708;
+ add(g,new T.TorusGeometry(.3,.08,8,18),red,0,2.1,0).rotation.x=1.5708;
+ add(g,new T.CylinderGeometry(.24,.28,.38,12),coal,0,2.84,0);
+ [-1,1].forEach(e=>add(g,new T.CylinderGeometry(.035,.045,1,6),stick,e*.85,1.85,0).rotation.z=-e*1.05);
+ obs.push({x,z,r:.8})}
+for(let i=0;i<6;i++){const a=i*1.0472,x=Math.cos(a)*6.5,z=Math.sin(a)*6.5;snowman(x,z,Math.atan2(x,z))}
+for(let i=0;i<14;i++){const p=spotF(16,2);snowman(p.x,p.z,rnd(0,6.28))}
+/* снегопад, летние насекомые молчат, гирлянда мигает */
+const N=900,a=new Float32Array(N*3);for(let i=0;i<N*3;i++)a[i]=i%3===1?rnd(0,18):rnd(-30,30);
+const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));
+const snowP=new T.Points(g,new T.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.9,depthWrite:false}));snowP.frustumCulled=false;scene.add(snowP);
+P.position.set(0,0,10); /* не внутри ёлки и в меню */
+rainM.visible=false;grasshopperSnd=cricketSnd=()=>{};
+let last=performance.now();
+(function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;requestAnimationFrame(tick);
+ if(rainG)rainG.gain.value=0;
+ for(let i=0;i<N;i++){const j=i*3;a[j+1]-=dt*(1.4+(i%5)*.25);a[j]+=Math.sin(now/900+i)*dt*.4;if(a[j+1]<0)a[j+1]+=18}
+ g.attributes.position.needsUpdate=true;snowP.position.set(P.position.x,P.position.y,P.position.z);
+ lights.forEach((l,i)=>l.scale.setScalar(.8+.45*Math.max(0,Math.sin(now/260+i*1.9))))})(last);
 })();
 </script>
 </body>
