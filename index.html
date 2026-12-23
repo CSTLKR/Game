@@ -429,6 +429,7 @@ function house(x,z,enter){
     B(w,hh,w,wm,0,cy,0);B(1,2,0.15,door,0,1,w/2+0.04);
     [-w*.3,w*.3].forEach(p=>B(1,1,0.15,win,p,h*.58,w/2+0.04));[-w*.2,w*.2].forEach(p=>B(0.15,1,1,win,w/2+0.04,h*.58,p));
     B(0.6,2,0.6,chm,w*.22,h+1.6,w*.1);
+    {const a=w*.22,b=w*.1,c=Math.cos(rot),n=Math.sin(rot);(window.cs_smk=window.cs_smk||[]).push([x+a*c+b*n,hf(x,z)+h+2.5,z-a*n+b*c,1])}
     obs.push({x,z,r:w*0.65});
   }else{
     const sw=(w-3.4)/2;
@@ -543,6 +544,23 @@ function zz_mkCar(kind,col,wk){const B=[],G=[],c=wk?0x3b2f28:col,K=0x17181a,R=0x
  zz_detail(a,gl,kind,c,ws,wk);
  const g=new T.Group();g.add(new T.Mesh(mgG(B),tmat));if(!wk)g.add(new T.Mesh(mgG(G),zz_glassM));g.children.forEach(m=>m.castShadow=m.receiveShadow=true);return g}
 // --- биржи
+/* ===== табло курсов на биржах ===== */
+const cs_bc=document.createElement('canvas');cs_bc.width=512;cs_bc.height=288;
+const cs_bt=new T.CanvasTexture(cs_bc);cs_bt.anisotropy=4;
+let cs_pr=null;try{cs_pr=JSON.parse(localStorage.getItem('cs_prices'))}catch(e){}
+function cs_draw(){const c=cs_bc.getContext('2d');c.fillStyle='#0a1014';c.fillRect(0,0,512,288);
+ c.strokeStyle='#3a4a52';c.lineWidth=8;c.strokeRect(4,4,504,280);c.textBaseline='middle';
+ [['BTC','bitcoin','#f7931a'],['ETH','ethereum','#8ea2ff'],['SOL','solana','#2fd1b5']].forEach(([n,id,col],i)=>{
+  const y=56+i*88,d=cs_pr&&cs_pr[id],ch=d&&d.usd_24h_change;
+  c.font='bold 46px sans-serif';c.textAlign='left';c.fillStyle=col;c.fillText(n,24,y);
+  c.textAlign='right';c.fillStyle='#fff';c.fillText(d?'$'+d.usd.toLocaleString('en-US',{maximumFractionDigits:d.usd<1000?2:0}):'…',360,y);
+  if(ch!=null){c.font='bold 30px sans-serif';c.fillStyle=ch<0?'#ff5c61':'#4be08a';c.fillText((ch<0?'▼':'▲')+Math.abs(ch).toFixed(1)+'%',492,y)}});
+ cs_bt.needsUpdate=true}
+async function cs_load(){if(document.hidden)return;try{
+ const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
+ if(!r.ok)return;const j=await r.json();if(!(j.bitcoin&&j.ethereum&&j.solana))return;
+ cs_pr=j;try{localStorage.setItem('cs_prices',JSON.stringify(j))}catch(e){}cs_draw()}catch(e){}}
+cs_draw();cs_load();setInterval(cs_load,60000);
 function zz_exch(x,z,k){const G=new T.Group(),g=new T.Group(),ry=Math.atan2(-x,-z),c=Math.cos(ry),s=Math.sin(ry);let FW=24,FD=18;
  zz_box(G,46,5,40,0x8d8c88,0,-2.2,0);
  const T1=(w,h,d,kk,rc,px,py,pz)=>{const m=zz_tbox(w,h,d,kk,rc);m.position.set(px,py+m.userData.h/2,pz);g.add(m);return m.userData.h},
@@ -579,6 +597,7 @@ else{const m0=zz_FM('hyp').clone();m0.map=m0.map.clone();m0.emissiveMap=m0.emiss
   for(let u=-3.5;u<=3.6;u+=1.4)W(u,-hd+2.6,.7);
   hlist.push({x,z,w:FW,d:FD,rot:ry,roof:g,wm,ex:true});
   [[-7,-2],[7,-2],[-7,4],[7,4],[0,0]].forEach((q,i)=>zz_IN.push({x:x+q[0]*c+q[1]*s,z:z-q[0]*s+q[1]*c,k:i==4?1:0}));
+  {const bm=new T.MeshBasicMaterial({map:cs_bt,transparent:true}),q=new T.Mesh(new T.PlaneGeometry(6.4,3.6),bm);q.position.set(8.2,2.9,hd+.22);q.onBeforeRender=()=>{bm.opacity=wm.opacity};G.add(q)}
   G.position.set(x,hf(x,z)-.25,z);G.rotation.y=ry;scene.add(G);zones.push({x,z,r:Math.max(FW,FD)*.62+8});zz_EXL.push({x,z,c:{bin:'#e0564f',okx:'#ffffff',byb:'#9b6bff',hyp:'#7fd36a',mexc:'#ff7ab0'}[k]})}
 const zz_IN=[];
 const zz_CC=[0x6e7f8d,0x8a3b2e,0x5f6b4a,0xb9b29a,0x3d4a5c,0x7a6a3a,0x555a5e],zz_CK=['sedan','van','pickup'];
@@ -596,6 +615,18 @@ zz_exch(68,-62,'okx');zz_exch(-70,84,'byb');
 [[-28,-88,'panel',12,30,10],[38,-92,'panel',12,30,12],[96,-22,'panel',12,30,14],[-98,-12,'panel',12,24,9],[-104,75,'panel',12,30,12],
  [0,-102,'glass',18,18,16],[-40,102,'glass',18,18,20],[42,104,'glass',18,18,14],[100,-70,'glass',18,18,18]].forEach(a=>zz_hirise(a[0],a[1],a[2],a[3],a[4],a[5]));
 [[-135,-135,'panel',12,30,9],[135,-128,'glass',18,18,15],[-138,110,'glass',18,18,13],[134,125,'panel',12,30,11]].forEach(a=>zz_hirise(a[0],a[1],a[2],a[3],a[4],a[5]));
+/* ===== дым из труб и костров ===== */
+{const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),gr=c.createRadialGradient(32,32,2,32,32,31);
+ gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,64,64);
+ const tx=new T.CanvasTexture(cv),N=7,LIFE=4.5;let list=null,last=0;
+ requestAnimationFrame(function tick(now){requestAnimationFrame(tick);const t=now/1000;if(now-last<30)return;last=now;
+  if(!list)list=(window.cs_smk||[]).map((s,i)=>{const g=new T.Group();g.position.set(s[0],s[1],s[2]);
+   for(let j=0;j<N;j++)g.add(new T.Sprite(new T.SpriteMaterial({map:tx,color:0xaab0b6,transparent:true,depthWrite:false})));
+   scene.add(g);return{g,k:s[3],o:i*.37}});
+  for(const s of list){s.g.visible=Math.hypot(s.g.position.x-cam.position.x,s.g.position.z-cam.position.z)<80;if(!s.g.visible)continue;
+   s.g.children.forEach((p,j)=>{const a=((t+s.o)/LIFE+j/N)%1;
+    p.position.set((a*a*2.2+Math.sin(t*1.3+j*2)*.25*a)*s.k,a*5*s.k,a*a*.8*s.k);p.scale.setScalar((.6+a*2.2)*s.k);
+    p.material.opacity=.5*Math.min(1,a*6)*(1-a)})}})}
 /* вокруг точки появления (и за спиной, где камера) домов нет */
 for(let i=0;i<22;i++){let p;do{p=spotF(18,5)}while(Math.hypot(p.x,p.z-14)<22);house(p.x,p.z,i<6)}
 /* листья и хвоя: двусторонние треугольники, нормали от центра кроны, чтобы не темнели с изнанки */
@@ -687,7 +718,7 @@ for(let i=0;i<28;i++){const p=spotF(8,1.5),r=rnd(.9,2.2),b=new T.Mesh(rockV[i%5]
 const fires=[];
 const nearFire=(x,z,r)=>fires.find(f=>Math.hypot(f.x-x,f.z-z)<r)||null;
 {const logM=M(0x3a2616),stM=M(0x6e7276),flA=new T.MeshBasicMaterial({color:0xff8a1f,transparent:true,opacity:.92,depthWrite:false,blending:T.AdditiveBlending,fog:false}),flB=new T.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending,fog:false});
- function mkFire(x,z){const y=hf(x,z),g=new T.Group();g.position.set(x,y,z);
+ function mkFire(x,z){const y=hf(x,z),g=new T.Group();g.position.set(x,y,z);(window.cs_smk=window.cs_smk||[]).push([x,y+1.3,z,.8]);
   for(let i=0;i<6;i++){const a=i/6*6.283,l=new T.Mesh(new T.CylinderGeometry(.09,.1,1.1,6),logM);l.position.set(Math.cos(a)*.35,.28,Math.sin(a)*.35);l.rotation.set(-Math.sin(a)*.8,0,Math.cos(a)*.8);g.add(l)}
   for(let i=0;i<9;i++){const a=i/9*6.283,r=new T.Mesh(new T.IcosahedronGeometry(.17,0),stM);r.position.set(Math.cos(a)*.85,.1,Math.sin(a)*.85);g.add(r)}
   const fl=[[0,.7,0,flA,1],[.17,.55,.1,flB,.7],[-.15,.5,-.12,flB,.6]].map(q=>{const c=new T.Mesh(new T.ConeGeometry(.3*q[4],1.1*q[4],6),q[3]);c.position.set(q[0],q[1],q[2]);g.add(c);return c});
