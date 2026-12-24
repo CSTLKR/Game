@@ -65,6 +65,7 @@ const D=`КРИПТОБИРЖА|CRYPTO EXCHANGE|КРИПТОБІРЖА
 Не удалось загрузить таблицу. Нажми «Назад» и попробуй ещё раз.|Couldn't load the table. Tap “Back” and try again.|Не вдалося завантажити таблицю. Натисни «Назад» і спробуй ще раз.
 Рекорд:|Best:|Рекорд:
 Накоплено:|Saved up:|Накопичено:
+Доступно:|Available:|Доступно:
 Собери Point|Collect Point|Збери Point
 Победи медведей|Defeat bears|Переможи ведмедів
 Победи волков (ночью|Defeat wolves (at night|Переможи вовків (вночі
@@ -164,7 +165,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 #mm{right:calc(var(--sar) + 10px);top:calc(var(--sat) + 10px);width:104px;height:104px;border:1px solid #3a4a47;background:#05090a99}
 #cmp{left:50%;top:calc(var(--sat) + 10px);transform:translateX(-50%);text-align:center;font-size:12px}
 #cmp{display:none!important}#arr{display:block;margin:0 auto 2px;width:0;height:0;border:10px solid transparent;border-bottom:22px solid var(--teal);border-top:0}
-#toast{left:50%;top:30%;transform:translateX(-50%);font-size:24px;font-weight:700;opacity:0;transition:opacity .25s}
+#toast{z-index:50;pointer-events:none;width:max-content;max-width:92vw;text-align:center;left:50%;top:30%;transform:translateX(-50%);font-size:24px;font-weight:700;opacity:0;transition:opacity .25s}
 #warn{inset:0;box-shadow:inset 0 0 90px 20px #e5484d;opacity:0}
 #joy{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid #2fd1b566;border-radius:50%;display:none;pointer-events:none}
 #knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#2fd1b5aa}
@@ -1307,7 +1308,7 @@ addEventListener('resize',fitMenu);setTimeout(fitMenu,0);
 setInterval(()=>syncNow(),15000);
 addEventListener('pagehide',()=>syncNow(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow(true)});
-function showBest(){$('best').innerHTML='Рекорд: '+best+' Point<br>Накоплено: '+total+' Point';if($('tot'))$('tot').textContent='Накоплено: '+total+' Point'}
+function showBest(){$('best').innerHTML='Рекорд: '+best+' Point<br>Накоплено: '+total+' Point';let av=total;try{av=total-spent}catch(e){}if($('tot'))$('tot').textContent='Накоплено: '+total+' Point · Доступно: '+av+' Point'}
 showBest();loadServer();setTimeout(()=>{try{setAm()}catch(e){}},0);
 const QK='cs_qd_'+uid,QT={pts:'Собери Point',br:'Победи медведей',wf:'Победи волков (ночью)',med:'Подбери аптечки',bri:'Перейди мост'},QR={pts:25,br:30,wf:20,med:15,bri:15};
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -1357,7 +1358,7 @@ function grasshopperSnd(){const reps=1+Math.floor(Math.random()*3);for(let r=0;r
 function cricketSnd(){const g=1+Math.floor(Math.random()*3);for(let j=0;j<g;j++)for(let i=0;i<3;i++)tone(4200+Math.random()*200,.035,'sine',.02,j*.4+i*.065)}
 function birdSnd(){const n=2+Math.floor(Math.random()*4),b=2400+Math.random()*1200;for(let i=0;i<n;i++)tone(b+Math.random()*500,.07,'sine',.022,i*.11,b+1200)}
 function howlSnd(){tone(300,1.3,'sine',.03,0,560);tone(560,1.5,'sine',.028,1.3,300)}
-let tt;function toast(s,c){const t=$('toast');t.textContent=s;t.style.color=c;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,700)}
+let tt;function toast(s,c){const t=$('toast');t.textContent=s;t.style.color=c;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,1600)}
 
 let paused=false,stam=100,sprHold=false,tired=false;
 function start(){initAudio();resetBears();startSnd();paused=false;$('pause').style.display='none';$('menuBtn').style.display='block';$('sprBtn').style.display=$('atkBtn').style.display=$('dgBtn').style.display='block';bears.forEach(b=>{b.g.position.x=b.hx;b.g.position.z=b.hz;b.st=0;b.idle=rnd(1,3);b.cd=1});hurtT=0;stam=100;tired=false;hp=100;ammo=WP.start;atkHold=false;setAm();renderQ();score=0;P.position.set(0,0,10);yaw=0;run=true;$('sc').textContent=0;$('hp').style.width='100%';$('start').style.display=$('over').style.display='none'}
@@ -1603,7 +1604,7 @@ const box=document.createElement('div');box.style.cssText='display:flex;flex-wra
 const mk=(t,f)=>{const b=document.createElement('button');b.className='ghost';b.style.cssText+=';font-size:14px!important;padding:9px 12px!important';b.textContent=t;b.onclick=f;box.appendChild(b);return b};
 const spendable=()=>total-spent;
 const bD=mk('',()=>{if(dly.last===today())return;const s=nextStreak(),r=reward(s);dly={last:today(),streak:s};lset(K('dly'),dly);total+=r;saveTotal(r);try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')}catch(e){}ui()});
-const bU=mk('',()=>{if(up>=10||spendable()<UC())return;spent+=UC();up++;lset(K('sp'),spent);lset(K('up'),up);ui()});
+const bU=mk('',()=>{if(up>=10||spendable()<UC())return;spent+=UC();up++;lset(K('sp'),spent);lset(K('up'),up);ui();showBest()});
 const bF=mk('📤 Позвать друзей',share);
 function link(){return BOT?('https://t.me/'+BOT+'?startapp=ref_'+uid):location.href.split('?')[0]}
 function share(){const u='https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent(tr('Я набрал '+total+' Point в CryptoStalker. Залетай в Зону, аирдроп ждёт!'));try{tg?tg.openTelegramLink(u):window.open(u,'_blank')}catch(e){window.open(u,'_blank')}}
@@ -1618,7 +1619,7 @@ const LVL=[0,500,1500];
 let wp=ls(K('wpn'),{cur:0,lv:[1,0,0]});
 function applyGun(){const g=GUNS[wp.cur],l=wp.lv[wp.cur];WP.dmg=Math.round(g.dmg*(1+.25*(l-1)));WP.cd=g.cd*(l>2?.8:1);WP.cost=g.cost;WP.pick=g.pick;WP.start=g.start;WP.range=g.range;setGun(wp.cur)}
 function pay(c){if(total-spent<c){toast('Не хватает Point','#e5484d');return false}spent+=c;lset(K('sp'),spent);return true}
-function saveGun(){lset(K('wpn'),wp);applyGun();gunUi();ui()}
+function saveGun(){lset(K('wpn'),wp);applyGun();gunUi();ui();showBest()}
 const gbox=document.createElement('div');gbox.style.cssText='display:none;flex-wrap:wrap;gap:8px;justify-content:center;width:100%';
 const gbtn=f=>{const b=document.createElement('button');b.className='ghost';b.style.cssText+=';font-size:13px!important;padding:8px 10px!important';b.onclick=f;gbox.appendChild(b);return b};
 const gs=GUNS.map((g,i)=>gbtn(()=>{if(!wp.lv[i]){if(!pay(g.price))return;wp.lv[i]=1}wp.cur=i;saveGun()}));
@@ -1628,7 +1629,7 @@ box.appendChild(gbox);
 function gunUi(){gs.forEach((b,i)=>{b.classList.toggle('on',wp.cur===i);b.textContent=(wp.cur===i?'✔ ':'')+GUNS[i].n+(wp.lv[i]?' ур.'+wp.lv[i]:' 🔒 '+GUNS[i].price)});
  const l=wp.lv[wp.cur];gu.textContent=l>2?'⬆ Максимальный уровень':'⬆ Улучшить до ур.'+(l+1)+': '+LVL[l]+' Point'}
 applyGun();
-$('start').insertBefore(box,$('go'));ui();setInterval(()=>{if($('start').style.display!=='none')ui()},1500);
+$('start').insertBefore(box,$('go'));ui();showBest();setInterval(()=>{if($('start').style.display!=='none')ui()},1500);
 const ob=document.createElement('button');ob.className='ghost';ob.textContent='📤 Поделиться';ob.onclick=share;$('over').appendChild(ob);
 })();
 
