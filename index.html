@@ -19,6 +19,7 @@ const D=`КРИПТОБИРЖА|CRYPTO EXCHANGE|КРИПТОБІРЖА
 Левый палец — бег, правый — камера, ⚡ ускорение, 🔫 огонь, 💨 уклон|Left thumb — run, right — camera, ⚡ sprint, 🔫 fire, 💨 dodge|Лівий палець — біг, правий — камера, ⚡ прискорення, 🔫 вогонь, 💨 ухиляння
 В Зону|Enter the Zone|У Зону
 Лидеры|Leaders|Лідери
+Наш канал|Our channel|Наш канал
 Кошелёк Solana|Solana wallet|Гаманець Solana
 Назад|Back|Назад
 Сюда придёт аирдроп. Вставь свой|The airdrop will arrive here. Paste your|Сюди прийде аірдроп. Встав свою
@@ -229,6 +230,7 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
   <p id="tot" style="font-size:16px;color:#2fd1b5"></p><p id="qlist" style="font-size:14px;line-height:1.5;color:#cfe9e4"></p>
   <button id="go">В Зону</button>
   <div class="row"><button class="ghost" id="lbBtn">🏆 Лидеры</button>
+  <button class="ghost" id="chBtn" onclick="openChannel()">📢 Наш канал</button>
   <button class="ghost" id="walBtn" style="display:none">💳 Кошелёк Solana</button></div>
   <p id="net" style="font-size:12px;color:#7d9a94"></p>
 </div>
@@ -2185,5 +2187,11 @@ function setup(){const b=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),d=b.ge
 })();
 </script>
 <script>requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('c').style.opacity=1}))</script>
+<script>
+function openChannel(){
+  const url='https://t.me/CryptoStalkerGame', tg=window.Telegram&&window.Telegram.WebApp;
+  if(tg&&tg.initData) tg.openTelegramLink(url); else window.open(url,'_blank');
+}
+</script>
 </body>
 </html>
