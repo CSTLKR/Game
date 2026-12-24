@@ -1308,7 +1308,7 @@ addEventListener('resize',fitMenu);setTimeout(fitMenu,0);
 setInterval(()=>syncNow(),15000);
 addEventListener('pagehide',()=>syncNow(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)syncNow(true)});
-function showBest(){$('best').innerHTML='Рекорд: '+best+' Point<br>Накоплено: '+total+' Point';let av=total;try{av=total-spent}catch(e){}if($('tot'))$('tot').textContent='Накоплено: '+total+' Point · Доступно: '+av+' Point'}
+function showBest(){$('best').innerHTML='Рекорд: '+best+' Point<br>Накоплено: '+total+' Point';const av=Math.max(0,total-(window.csSpent||0));if($('tot'))$('tot').textContent='Накоплено: '+total+' Point · Доступно: '+av+' Point'}
 showBest();loadServer();setTimeout(()=>{try{setAm()}catch(e){}},0);
 const QK='cs_qd_'+uid,QT={pts:'Собери Point',br:'Победи медведей',wf:'Победи волков (ночью)',med:'Подбери аптечки',bri:'Перейди мост'},QR={pts:25,br:30,wf:20,med:15,bri:15};
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -1610,7 +1610,7 @@ function link(){return BOT?('https://t.me/'+BOT+'?startapp=ref_'+uid):location.h
 function share(){const u='https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent(tr('Я набрал '+total+' Point в CryptoStalker. Залетай в Зону, аирдроп ждёт!'));try{tg?tg.openTelegramLink(u):window.open(u,'_blank')}catch(e){window.open(u,'_blank')}}
 function ui(){const t=dly.last===today();bD.textContent=t?'🎁 Награда получена (серия '+dly.streak+')':'🎁 День '+nextStreak()+': +'+reward(nextStreak());bD.style.opacity=t?.5:1;
  bU.textContent=up>=10?'⬆ Множитель ×'+MULT().toFixed(1)+' (макс.)':'⬆ Множитель ×'+MULT().toFixed(1)+' → '+UC()+' Point';bU.style.opacity=(up<10&&spendable()>=UC())?1:.5;
- showBest()}
+ window.csSpent=spent;showBest()}
 /* --- Оружие и уровни --- */
 const GUNS=[{n:'Пистолет',price:0,dmg:25,cd:.32,cost:1,pick:1,start:15,range:46},
  {n:'Дробовик',price:1000,dmg:75,cd:.8,cost:3,pick:1,start:30,range:16},
