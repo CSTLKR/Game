@@ -20,6 +20,7 @@ const D=`КРИПТОБИРЖА|CRYPTO EXCHANGE|КРИПТОБІРЖА
 В Зону|Enter the Zone|У Зону
 Лидеры|Leaders|Лідери
 Наш канал|Our channel|Наш канал
+Сайт проекта|Project website|Сайт проєкту
 Кошелёк Solana|Solana wallet|Гаманець Solana
 Назад|Back|Назад
 Сюда придёт аирдроп. Вставь свой|The airdrop will arrive here. Paste your|Сюди прийде аірдроп. Встав свою
@@ -213,7 +214,8 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
 #start .ghost{font-size:13px!important;padding:8px 10px!important}
 #start #go{font-size:19px;padding:12px}
 #start .row{display:flex;gap:8px;justify-content:center;width:100%;max-width:360px}
-#start .row button{flex:1}
+#start .row{flex-wrap:wrap}
+#start .row button{flex:1 1 40%}
 </style>
 </head>
 <body>
@@ -232,6 +234,7 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
   <button id="go">В Зону</button>
   <div class="row"><button class="ghost" id="lbBtn">🏆 Лидеры</button>
   <button class="ghost" id="chBtn" onclick="openChannel()">📢 Наш канал</button>
+  <button class="ghost" id="siteBtn" onclick="openSite()">🌐 Сайт проекта</button>
   <button class="ghost" id="walBtn" style="display:none">💳 Кошелёк Solana</button></div>
   <p id="net" style="font-size:12px;color:#7d9a94"></p>
 </div>
@@ -2263,6 +2266,10 @@ function setup(){const b=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),d=b.ge
 </script>
 <script>requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('c').style.opacity=1}))</script>
 <script>
+function openSite(){
+  const url='https://cstlkr.github.io/CSR/', tg=window.Telegram&&window.Telegram.WebApp;
+  if(tg&&tg.initData) tg.openLink(url); else window.open(url,'_blank');
+}
 function openChannel(){
   const url='https://t.me/CryptoStalkerGame', tg=window.Telegram&&window.Telegram.WebApp;
   if(tg&&tg.initData) tg.openTelegramLink(url); else window.open(url,'_blank');
