@@ -2233,7 +2233,7 @@ function addPlayer(id,d){
   const src=[],dst=[];P.traverse(o=>src.push(o));body.traverse(o=>dst.push(o));
   const part=o=>dst[src.indexOf(o)];
   const rig={legL:part(legL),legR:part(legR),shL:part(legL.userData.sh),shR:part(legR.userData.sh),armL:part(armL),armR:part(armR),foreL:part(foreL),foreR:part(foreR),torso:part(torso)};
-  const o={rig,ph:0,amp:0,speed:0,moved:0,body,tag,x:d.x,y:d.y,z:d.z,r:d.r,seen:Date.now()};
+  const o={name:d.n,rig,ph:0,amp:0,speed:0,moved:0,body,tag,x:d.x,y:d.y,z:d.z,r:d.r,seen:Date.now()};
   body.position.set(d.x,d.y,d.z);body.rotation.y=d.r;others.set(id,o);return o}
 
 function drop(id){const o=others.get(id);if(!o)return;scene.remove(o.body,o.tag);o.tag.material.map.dispose();o.tag.material.dispose();others.delete(id)}
@@ -2369,6 +2369,26 @@ async function join(){
   busy=false}
 
 document.addEventListener('visibilitychange',()=>{if(ch&&ready)ch.track({t:joinedAt,away:document.hidden})});
+/* ----- список игроков комнаты под мини-картой ----- */
+const box=document.createElement('div'),head=document.createElement('button'),ul=document.createElement('div');
+box.setAttribute('translate','no');
+box.style.cssText='position:fixed;z-index:20;display:none;text-align:right;font:13px sans-serif;color:#fff';
+head.style.cssText='background:#000a;color:#7dffa0;border:1px solid #ffffff33;border-radius:8px;padding:5px 10px;font:bold 13px sans-serif';
+ul.style.cssText='display:none;background:#000a;border-radius:8px;padding:6px 10px;margin-top:4px;max-width:170px';
+box.append(head,ul);document.body.appendChild(box);
+box.addEventListener('pointerdown',e=>e.stopPropagation());
+head.onclick=()=>{ul.style.display=ul.style.display==='none'?'block':'none'};
+let listKey='';
+setInterval(()=>{
+  const map=typeof mm!=='undefined'&&mm.canvas;
+  if(!ready||!ch||!map||(!run&&!paused)){box.style.display='none';return}
+  const r=map.getBoundingClientRect();box.style.display='block';
+  const mb=$('menuBtn').getBoundingClientRect();box.style.top=(Math.max(r.bottom,mb.bottom)+8)+'px';box.style.right=Math.max(6,innerWidth-r.right)+'px';
+  const names=[nick+' (ты)',...[...others.values()].map(o=>o.name)],key=names.join('|');
+  if(key===listKey)return;listKey=key;
+  head.textContent='👥 '+names.length+'/'+MAX;
+  ul.replaceChildren(...names.map(n=>{const d=document.createElement('div');d.textContent=n;
+    d.style.cssText='white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0';return d}))},500);
 let prev=performance.now();
 (function netTick(now){
   requestAnimationFrame(netTick);
