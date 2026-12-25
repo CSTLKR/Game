@@ -1438,7 +1438,7 @@ function env(dt){
   cTop.copy(NT).lerp(DT,d).lerp(cGr,wet*.7);
   cBot.copy(NB).lerp(DB,d).lerp(DUSK,dusk*.55*(1-wet)).lerp(cGr,wet*.7);
   skyU.top.value.copy(cTop);skyU.bot.value.copy(cBot);skyU.sd.value.set(Math.cos(a)*300,Math.sin(a)*300,-150).normalize();skyU.tm.value=time;skyU.cov.value=.3+.7*wet;skyU.lum.value=.22+.78*d;
-  scene.fog.color.copy(cBot);scene.background.copy(cBot);scene.fog.density=mix(.0016,.005,wet)+(1-d)*.0015;
+  scene.fog.color.copy(cBot);scene.background.copy(cBot);scene.fog.density=window.csLow?.012:mix(.0016,.005,wet)+(1-d)*.0015;
   flash=Math.max(0,flash-dt*4);
   hemi.intensity=(.16+.62*d)*(1-.35*wet)+flash;
   sun.intensity=1.7*d*(1-.7*wet);sun.position.set(P.position.x+Math.cos(a)*100,P.position.y+Math.sin(a)*100+5,P.position.z-40);sun.target.position.copy(P.position);
@@ -1486,7 +1486,7 @@ function nightFx(n,dt){torch.intensity=2.6*n;torchDot.visible=n>.05;
  emG.attributes.position.needsUpdate=true}
 const clock=new T.Clock();let time=0;
 const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);let qMode=0,qAuto=mob?1:2,Q=qAuto,fpsA=0,fpsN=0;try{qMode=+localStorage.getItem('cs_q')||0}catch(e){}
-function applyQ(){Q=qMode?qMode-1:qAuto;ren.setPixelRatio(Math.min(devicePixelRatio,[1,1.5,2][Q]));rs();sun.castShadow=Q>0;const ms=Q>1?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}tuft.count=[2500,6000,12000][Q];flw.count=[0,500,900][Q];forest.count=Math.min(forest.userData.n,[500,1000,2000][Q]);cv.style.filter=Q>0?'saturate(.92) contrast(1.06)':'none';$('fx').style.display=Q>0?'block':'none';$('gq').textContent='Графика: '+['Авто','Низкая','Средняя','Высокая'][qMode]}
+function applyQ(){Q=qMode?qMode-1:qAuto;ren.setPixelRatio(Math.min(devicePixelRatio,[1,1.5,2][Q]));rs();sun.castShadow=Q>0;window.csLow=Q===0;cam.far=Q?600:200;sky.scale.setScalar(Q?1:.45);cam.updateProjectionMatrix();const ms=Q>1?2048:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}tuft.count=[2500,6000,12000][Q];flw.count=[0,500,900][Q];forest.count=Math.min(forest.userData.n,[500,1000,2000][Q]);cv.style.filter=Q>0?'saturate(.92) contrast(1.06)':'none';$('fx').style.display=Q>0?'block':'none';$('gq').textContent='Графика: '+['Авто','Низкая','Средняя','Высокая'][qMode]}
 $('gq').onclick=()=>{qMode=(qMode+1)%4;try{localStorage.setItem('cs_q',qMode)}catch(e){}if(qMode===0)qAuto=mob?1:2;applyQ()};applyQ();
 function loop(){
   requestAnimationFrame(loop);
@@ -2222,7 +2222,11 @@ function addPlayer(id,d){
   body.traverse(o=>{if(o.material)o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();
     if(o.material&&o.material.emissive)o.material.emissive.setRGB(0,0,0)});
   const tag=label(d.n);scene.add(body,tag);
-  const o={body,tag,x:d.x,y:d.y,z:d.z,r:d.r,seen:Date.now()};
+  /* находим у копии те же части тела, что и у своего персонажа */
+  const src=[],dst=[];P.traverse(o=>src.push(o));body.traverse(o=>dst.push(o));
+  const part=o=>dst[src.indexOf(o)];
+  const rig={legL:part(legL),legR:part(legR),shL:part(legL.userData.sh),shR:part(legR.userData.sh),armL:part(armL),armR:part(armR),foreL:part(foreL),foreR:part(foreR),torso:part(torso)};
+  const o={rig,ph:0,amp:0,speed:0,moved:0,body,tag,x:d.x,y:d.y,z:d.z,r:d.r,seen:Date.now()};
   body.position.set(d.x,d.y,d.z);body.rotation.y=d.r;others.set(id,o);return o}
 
 function drop(id){const o=others.get(id);if(!o)return;scene.remove(o.body,o.tag);o.tag.material.map.dispose();o.tag.material.dispose();others.delete(id)}
@@ -2231,7 +2235,22 @@ function onPos({payload:d}){
   if(!d||d.id===me||![d.x,d.y,d.z,d.r].every(Number.isFinite))return;
   let o=others.get(d.id);
   if(!o){if(others.size>=MAX-1)return;o=addPlayer(d.id,{...d,n:String(d.n||'?').slice(0,16)})}
-  o.x=d.x;o.y=d.y;o.z=d.z;o.r=d.r;o.seen=Date.now()}
+  const now=Date.now(),step=Math.hypot(d.x-o.x,d.z-o.z);
+  if(step>.05){o.speed=step/Math.min(.8,Math.max(.2,(now-o.seen)/1000));o.moved=now}
+  o.x=d.x;o.y=d.y;o.z=d.z;o.r=d.r;o.seen=now}
+
+/* ходьба и бег чужого персонажа */
+function walk(o,dt){
+  const R=o.rig,moving=Date.now()-o.moved<600;
+  o.amp+=((moving?Math.min(1,o.speed/5):0)-o.amp)*Math.min(1,dt*8);
+  if(o.amp>.02)o.ph+=dt*(8+Math.min(o.speed,12)*.45);
+  const n=Math.sin(o.ph),c=Math.cos(o.ph),a=o.amp,sw=n*.8*a;
+  R.legL.rotation.set(sw,0,0);R.legR.rotation.set(-sw,0,0);
+  R.shL.rotation.x=Math.max(0,-c)*1.1*a;R.shR.rotation.x=Math.max(0,c)*1.1*a;
+  R.armL.rotation.set(-sw*.8,0,0);R.armR.rotation.set(sw*.8,0,0);
+  R.foreL.rotation.x=R.foreR.rotation.x=-.22-.4*a;
+  R.torso.rotation.set(.15*a,n*.07*a,0);
+  R.torso.position.y=R.legL.position.y=R.legR.position.y=1.42}
 
 function leave(){ready=false;if(ch){sb.removeChannel(ch);ch=null}[...others.keys()].forEach(drop);lastKey=''}
 
@@ -2276,7 +2295,7 @@ let prev=performance.now();
     if(Date.now()-o.seen>8000){drop(id);return}
     const b=o.body.position;b.x+=(o.x-b.x)*k;b.y+=(o.y-b.y)*k;b.z+=(o.z-b.z)*k;
     let a=o.r-o.body.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));o.body.rotation.y+=a*k;
-    o.tag.position.set(b.x,b.y+4,b.z)});
+    walk(o,dt);o.tag.position.set(b.x,b.y+4,b.z)});
 })(prev);
 })();
 </script>
