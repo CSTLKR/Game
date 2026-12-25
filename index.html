@@ -2051,7 +2051,12 @@ function openGift(){L('cs_gift',day());const r=Math.floor(Math.random()*3);
 const toys=[];for(let i=0;i<5;i++){const q=spotF(25,2),g=new T.Group();g.position.set(q.x,hf(q.x,q.z)+1.1,q.z);
  const c=[0xff3b3b,0xffd23a,0x3ad1ff,0x6bff6b,0xff6bd6][i];mesh(g,new T.SphereGeometry(.4,16,12),bas(c),0,0,0);
  const b=mesh(g,new T.CylinderGeometry(.08,.12,14,6,1,true),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.3,depthWrite:false,fog:false}),0,7,0);
- scene.add(g);toys.push({g,x:q.x,z:q.z})}
+ scene.add(g);toys.push({g,x:q.x,z:q.z,c,beam:b})}
+/* мигающие игрушки на мини-карте */
+const blinkOn=()=>Math.floor(Date.now()/350)%2===0;
+const _mmT=minimap;minimap=function(){_mmT();const k=104/(WORLD*2),on=blinkOn();
+ toys.forEach(t=>{if(!t.g.visible)return;mm.beginPath();mm.arc((t.x+WORLD)*k,(t.z+WORLD)*k,on?4:2.5,0,7);
+  mm.fillStyle='#'+t.c.toString(16).padStart(6,'0');mm.fill();if(on){mm.strokeStyle='#fff';mm.lineWidth=1.5;mm.stroke()}})};
 let got=0;const done=()=>L('cs_tree')===day();
 const extra=new T.Group();scene.add(extra);
 for(let i=0;i<70;i++){const k=i/70,a=k*25,r=4.1*(1-k)+.25;mesh(extra,new T.SphereGeometry(.13,6,5),bas(0xfff2a0),Math.cos(a)*r,1.7+k*8.6,Math.sin(a)*r)}
@@ -2081,6 +2086,7 @@ const notes=[659,784,988,784,880,1047,880,659];let nt=0,bt=0,last=performance.no
  const dx=P.position.x-lx,dz=P.position.z-lz,m=Math.hypot(dx,dz);
  if(m>.7){if(m<3){const f=feet[fi%60],s=fi++%2?.18:-.18,x=P.position.x-dz/m*s,z=P.position.z+dx/m*s;f.position.set(x,hf(x,z)+.04,z);f.rotation.y=Math.atan2(dx,dz)}lx=P.position.x;lz=P.position.z}
  if(gift.visible&&near(0,4.4,1.6))openGift();
+ const on=blinkOn();toys.forEach(t=>{t.beam.material.opacity=on?.7:.1});
  toys.forEach(t=>{if(t.g.visible&&near(t.x,t.z,1.8)){t.g.visible=false;got++;tone(1200,.25,'sine',.2);
   if(got<5)toast('Зажги ёлку: '+got+'/5','#9fe8ff');else{L('cs_tree',day());extra.visible=true;addPts(30);salute();setTimeout(salute,900);toast('Ёлка зажжена! +30 Point','#ffd34a')}}});
  const night=dayK<=.35;
