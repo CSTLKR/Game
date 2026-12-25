@@ -721,7 +721,8 @@ for(let i=0;i<28;i++){const p=spotF(8,1.5),r=rnd(.9,2.2),b=new T.Mesh(rockV[i%5]
  const lg=mgG(lily),fm2=new T.MeshLambertMaterial({vertexColors:true});flw.forEach(([x,z])=>{const q=new T.Mesh(lg,fm2);q.position.set(x,WL+.04,z);q.renderOrder=2;scene.add(q)})}
 // ---- campfires
 const fires=[];
-const nearFire=(x,z,r)=>fires.find(f=>Math.hypot(f.x-x,f.z-z)<r)||null;
+const SAFE=12,inSafe=(x,z)=>Math.hypot(x,z)<SAFE;
+const nearFire=(x,z,r)=>inSafe(x,z)?{x:0,z:0}:fires.find(f=>Math.hypot(f.x-x,f.z-z)<r)||null;
 {const logM=M(0x3a2616),stM=M(0x6e7276),flA=new T.MeshBasicMaterial({color:0xff8a1f,transparent:true,opacity:.92,depthWrite:false,blending:T.AdditiveBlending,fog:false}),flB=new T.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending,fog:false});
  function mkFire(x,z){const y=hf(x,z),g=new T.Group();g.position.set(x,y,z);(window.cs_smk=window.cs_smk||[]).push([x,y+1.3,z,.8]);
   for(let i=0;i<6;i++){const a=i/6*6.283,l=new T.Mesh(new T.CylinderGeometry(.09,.1,1.1,6),logM);l.position.set(Math.cos(a)*.35,.28,Math.sin(a)*.35);l.rotation.set(-Math.sin(a)*.8,0,Math.cos(a)*.8);g.add(l)}
@@ -1195,7 +1196,7 @@ function ammosUpd(dt){for(let i=ammos.length-1;i>=0;i--){const m=ammos[i];
  if(m.temp){m.life-=dt;if(m.life<=0){scene.remove(m.g);ammos.splice(i,1);continue}}
  m.g.rotation.y+=dt*1.5;m.g.position.y=m.by+.9+Math.sin(time*2+m.ph)*.12}}
 function ammosPick(){for(let i=ammos.length-1;i>=0;i--){const m=ammos[i];if(!m.on||ammo>=MAXAMMO)continue;
- if(Math.hypot(P.position.x-m.g.position.x,P.position.z-m.g.position.z)<1.8){const add=Math.min(m.amt*WP.pick,MAXAMMO-ammo);ammo+=add;setAm();toast('+'+add+' патронов','#ffd34a');[880,1100].forEach((f,k)=>tone(f,.08,'square',.05,k*.06));
+ if(Math.hypot(P.position.x-m.g.position.x,P.position.z-m.g.position.z)<1.8){const add=Math.min(m.temp?30:m.amt*WP.pick,MAXAMMO-ammo);ammo+=add;setAm();toast('+'+add+' патронов','#ffd34a');[880,1100].forEach((f,k)=>tone(f,.08,'square',.05,k*.06));
   if(m.temp){scene.remove(m.g);ammos.splice(i,1)}else{m.on=false;m.g.visible=false;m.t=45}}}}
 function dropAmmo(g,chance,amt){if(Math.random()<chance)mkAmmo({x:g.position.x+rnd(-2,2),z:g.position.z+rnd(-2,2)},true,amt)}
 function bearsUpd(dt){const cw=v=>Math.max(-WORLD+4,Math.min(WORLD-4,v));
@@ -1527,7 +1528,7 @@ function loop(){
     if(inA&&!wasA){anoEnterSnd();toast(aCur.n,'#'+aCur.c.toString(16).padStart(6,'0'))}wasA=inA;
     if(hp<35&&hp>0){hbT-=dt;if(hbT<=0){hbT=.8;tone(70,.14,'sine',.28,0,40);tone(60,.14,'sine',.22,.2,35)}}
     bearsUpd(dt);wolvesUpd(dt);if(inA)lastDmg='ano';
-    const nfp=nearFire(P.position.x,P.position.z,7);if(nfp&&!inFire){inFire=true;toast('🔥 Костёр: безопасно, HP растёт быстрее','#ff9a2a')}if(!nfp)inFire=false;hp=inA?hp-aCur.dps*dt:Math.min(100,hp+(nfp?9:2)*dt);
+    const nfp=nearFire(P.position.x,P.position.z,7);if(nfp&&!inFire){inFire=true;toast(inSafe(P.position.x,P.position.z)?'🎄 Безопасная зона, HP растёт быстрее':'🔥 Костёр: безопасно, HP растёт быстрее','#ff9a2a')}if(!nfp)inFire=false;hp=inA?hp-aCur.dps*dt:Math.min(100,hp+(nfp?9:2)*dt);
     $('warn').style.opacity=inA?0.5+0.3*Math.sin(time*20):Math.max(0,hurtT)*.6;hurtT-=dt*2;
     if(inA&&Math.random()<dt*8){beep(120,0.08);burst(2800,.05,.07,'highpass')}
     $('hp').style.width=Math.max(0,hp)+'%';$('hp').style.background=hp<35?'var(--red)':'var(--teal)';
@@ -1905,24 +1906,25 @@ const _bu=bearsUpd;bearsUpd=function(dt){_bu(dt);for(const b of bears){if(b.dead
 <script>
 /* ===== Выброс и укрытие в домах ===== */
 (function(){
-const WARN=30,BLOW=12,DPS=18,calm=first=>first?100:rnd(150,230);
+const WARN=30,BLOW=12,DPS=18,calm=first=>first?150:378;
 let ph=0,t=calm(true),beat=0; /* ph: 0 тихо, 1 сирена, 2 выброс */
 const sky=document.createElement('div');sky.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 30%,#ff7a3055,#b00d1acc)';
 const bn=document.createElement('div');bn.style.cssText='position:fixed;left:50%;top:calc(var(--sat) + 76px);transform:translateX(-50%);pointer-events:none;display:none;white-space:nowrap;text-align:center;font-weight:700;font-size:15px;line-height:1.5;color:#fff;background:#7a0c12dd;border-radius:10px;padding:8px 14px';
 document.body.insertBefore(sky,$('toast'));document.body.appendChild(bn);
 const hide=()=>{bn.style.display='none';sky.style.opacity=0};
 /* кто в доме, того не достать; и стрелять из укрытия нельзя */
-const _dm=dmgPlayer;dmgPlayer=function(n,src,a){return inShelter?false:_dm(n,src,a)};
-const guard=f=>function(x,d){if(inShelter){toast('Из укрытия не стреляют','#9fb8b3');return}return f(x,d)};
+const _dm=dmgPlayer;dmgPlayer=function(n,src,a){return inShelter||(src!=='whale'&&inSafe(P.position.x,P.position.z))?false:_dm(n,src,a)};
+const guard=f=>function(x,d){if(inShelter||inSafe(P.position.x,P.position.z)){toast('Из укрытия не стреляют','#9fb8b3');return}return f(x,d)};
 hurtBear=guard(hurtBear);hurtWolf=guard(hurtWolf);
 function pushOut(o){const p=o.g.position;for(const h of hlist){const dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz)||1,m=h.d?Math.hypot(h.w,h.d)/2+1.2:h.w*.75+1.2;if(d<m){p.x=h.x+dx/d*m;p.z=h.z+dz/d*m}}}
+function pushSafe(o){const p=o.g.position,d=Math.hypot(p.x,p.z)||1;if(d<SAFE){p.x*=SAFE/d;p.z*=SAFE/d}}
 function guide(){let h=null,d=1e9;for(const q of hlist){const l=Math.hypot(q.x-P.position.x,q.z-P.position.z);if(l<d){d=l;h=q}}
  if(!h)return'';const dx=h.x-P.position.x,dz=h.z-P.position.z,a=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));
  return(h.ex?'Биржа':'Дом')+' <span style="display:inline-block;transform:rotate('+a+'rad)">⬆</span> '+Math.round(d)+' м'}
 const _wu=wolvesUpd;wolvesUpd=function(dt){
  inShelter=hlist.some(h=>inH(h,P.position));
  _wu(dt);
- bears.forEach(b=>{if(!b.dead)pushOut(b)});wolves.forEach(w=>{if(!w.dead)pushOut(w)});
+ bears.forEach(b=>{if(!b.dead){pushOut(b);pushSafe(b)}});wolves.forEach(w=>{if(!w.dead){pushOut(w);pushSafe(w)}});
  t-=dt;beat-=dt;
  if(t<=0){
   if(ph===0){ph=1;t=WARN;beat=0}
@@ -1981,6 +1983,11 @@ const glow=new T.Sprite(glowMat(0xffc94a));glow.position.y=11;glow.scale.setScal
 for(let i=0;i<9;i++){const a=i*.7,r=3+(i%2)*.35,s=.55+(i%3)*.15,g=new T.Group();g.position.set(Math.cos(a)*r,s/2,Math.sin(a)*r);g.rotation.y=a;tree.add(g);
  add(g,new T.BoxGeometry(s,s,s),M2([0xc8323c,0x2f6fd0,0x8a4ac8][i%3]),0,0,0);
  const rm=M2(0xffd84a);add(g,new T.BoxGeometry(s*.16,s+.03,s+.03),rm,0,0,0);add(g,new T.BoxGeometry(s+.03,s+.03,s*.16),rm,0,0,0)}
+/* ещё подарки: два кольца, не загораживая подарок дня */
+for(let i=0;i<30;i++){const a=i*.2094,r=i%2?4.3:5.1;if(Math.abs(a-1.5708)<.5)continue;
+ const s=.4+(i%4)*.13,g=new T.Group();g.position.set(Math.cos(a)*r,s/2,Math.sin(a)*r);g.rotation.y=a*3;tree.add(g);
+ add(g,new T.BoxGeometry(s,s,s),M2([0xc8323c,0x2f6fd0,0x8a4ac8,0x2e9e5b,0xe8862a][i%5]),0,0,0);
+ const rm=M2(i%5===4?0xffffff:0xffd84a);add(g,new T.BoxGeometry(s*.16,s+.03,s+.03),rm,0,0,0);add(g,new T.BoxGeometry(s+.03,s+.03,s*.16),rm,0,0,0)}
 /* снеговики: 6 вокруг ёлки, смотрят наружу, ещё 14 по карте */
 const sw=M2(0xf7fbff),coal=M2(0x1a1a1a),nose=M2(0xf07a1a),stick=M2(0x5a3a22),red=M2(0xc8323c);
 window.snowmen=[];function snowman(x,z,ry){const g=new T.Group();g.position.set(x,hf(x,z),z);g.rotation.y=ry;scene.add(g);
@@ -1998,6 +2005,8 @@ for(let i=0;i<14;i++){const p=spotF(16,2);snowman(p.x,p.z,rnd(0,6.28))}
 const N=900,a=new Float32Array(N*3);for(let i=0;i<N*3;i++)a[i]=i%3===1?rnd(0,18):rnd(-30,30);
 const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));
 const snowP=new T.Points(g,new T.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.9,depthWrite:false}));snowP.frustumCulled=false;scene.add(snowP);
+{const rg=new T.RingGeometry(11.8,12,96);rg.rotateX(-Math.PI/2);const p=rg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hf(p.getX(i),p.getZ(i))+.12);
+ scene.add(new T.Mesh(rg,new T.MeshBasicMaterial({color:0x2fd1b5,transparent:true,opacity:.7,depthWrite:false})))}
 P.position.set(0,0,10); /* не внутри ёлки и в меню */
 rainM.visible=false;grasshopperSnd=cricketSnd=()=>{};
 let last=performance.now();
@@ -2259,7 +2268,11 @@ function walk(o,dt){
   R.torso.rotation.set(.15*a,n*.07*a,0);
   R.torso.position.y=R.legL.position.y=R.legR.position.y=1.42}
 
-window.netTake=c=>{if(!c.id||Date.now()-(c.req||0)<1500)return;c.req=Date.now();ch.send({type:'broadcast',event:'take',payload:{id:c.id,by:me}})};
+/* хост молчит 2 с — гость забирает монету сам; taken не даёт списку хоста вернуть её */
+const taken=new Set();
+window.netTake=c=>{
+  if(!c.wait)c.wait=setTimeout(()=>{c.wait=0;if(!run||!coins.includes(c))return;if(c.id)taken.add(c.id);takeReward(c);removeCoin(c)},2000);
+  if(!c.id||!ch||Date.now()-(c.req||0)<1500)return;c.req=Date.now();ch.send({type:'broadcast',event:'take',payload:{id:c.id,by:me}})};
 function onTake({payload:d}){
   if(!d||host!==me)return;const c=coins.find(c=>c.id===d.id&&!c.own),o=others.get(d.by);
   if(!c||!o||Math.hypot(o.x-c.g.position.x,o.z-c.g.position.z)>8)return;
@@ -2275,6 +2288,7 @@ function onCoins({payload:d}){
   if(!d||d.from!==host||host===me||!Array.isArray(d.list))return;
   const have=new Map(coins.filter(c=>c.id).map(c=>[c.id,c])),next=coins.filter(c=>c.own);
   for(const [id,k,x,z,drop,ai,ii] of d.list){
+    if(taken.has(id))continue;
     let c=have.get(id);
     if(c)have.delete(id);
     else{if(!TY[k]||!Number.isFinite(x)||!Number.isFinite(z))continue;
