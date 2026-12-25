@@ -813,6 +813,10 @@ stashes.forEach(p=>coins.push(mkCoin(p,2)));
 /* в каждой аномалии лежит монета: чередуем BTC и SOL, после сбора появляется снова */
 function anoCoin(a,i){const c=mkCoin({x:a.x,z:a.z},i%2?4:3);c.drop=true;c.an=a;c.ai=i;coins.push(c)}
 anos.forEach(anoCoin);
+function removeCoin(c){const i=coins.indexOf(c);if(i<0)return;scene.remove(c.g);
+ if(c.an){const a=c.an,k=c.ai;setTimeout(()=>{if(!window.coinGuest&&!coins.some(o=>o.an===a))anoCoin(a,k)},90000)}
+ if(c.in){const p=c.in;setTimeout(()=>{if(!window.coinGuest&&!coins.some(o=>o.in===p))inCoin(p)},90000)}
+ if(c.drop||window.coinGuest)coins.splice(i,1);else coins[i]=mkCoin()}
 function inCoin(p){const n=mkCoin(p,p.k);n.in=p;n.drop=true;n.g.children[2].visible=false;coins.push(n)}
 zz_IN.forEach(inCoin);
 const meds=[],medG=new T.BoxGeometry(.7,.5,.5),medM=new T.MeshLambertMaterial({color:0xf2f2f2}),crM=new T.MeshBasicMaterial({color:0xe5484d});
@@ -1129,9 +1133,10 @@ function dmgPlayer(n,src,a){if(dodgeI>0){toast('Уклон!','#9fe8ff');tone(900
   hp-=n;hurtT=1;lastDmg=src;hitSnd();buzz();hitFlash(a.g.position);pHit=.4;shake=Math.max(shake,.15+n*.07);
   const dx=P.position.x-a.g.position.x,dz=P.position.z-a.g.position.z,l=Math.hypot(dx,dz)||1;pkx=dx/l*(6+n);pkz=dz/l*(6+n);
   dnum(P.position.x,P.position.y+3.6,P.position.z,'-'+n,'#ff5a50');return true}
+function takeReward(c){addPts(c.ty.v);toast('+'+c.ty.v+' '+c.ty.n,'#'+c.ty.c.toString(16).padStart(6,'0'));pickupSnd(c.ty.v)}
 function addPts(v,noq){score+=v;total+=v;saveTotal(v);$('sc').textContent=score;if(!noq)qAdd('pts',v)}
 function bearReward(b){const t=b.ty;addPts(t.rew);toast(t.n+' повержен! +'+t.rew+' Point','#ffd34a');qAdd('br',1);
-  if(t.gold){const c=mkCoin({x:b.g.position.x+rnd(-1.5,1.5),z:b.g.position.z+rnd(-1.5,1.5)},2);c.drop=true;coins.push(c)}
+  if(t.gold){const c=mkCoin({x:b.g.position.x+rnd(-1.5,1.5),z:b.g.position.z+rnd(-1.5,1.5)},2);c.drop=c.own=true;coins.push(c)}
   dropAmmo(b.g,t.gold?1:t.rew>5?.75:.5,t.gold?12:8);if(Math.random()<t.md)mkMed({x:b.g.position.x+rnd(-2,2),z:b.g.position.z+rnd(-2,2)},true)}
 function bearNear(r){let best=null,bd=r;for(const b of bears.concat(wolves)){if(b.dead||!b.g.visible)continue;const d=Math.hypot(b.g.position.x-P.position.x,b.g.position.z-P.position.z);if(d<bd){bd=d;best=b}}return best}
 let gunSnd=0;
@@ -1532,7 +1537,7 @@ function loop(){
     // coins
     let near=null,nd=1e9;
     for(let i=0;i<coins.length;i++){const c=coins[i],d=Math.hypot(P.position.x-c.g.position.x,P.position.z-c.g.position.z);
-      if(d<1.7){addPts(c.ty.v);toast('+'+c.ty.v+' '+c.ty.n,'#'+c.ty.c.toString(16).padStart(6,'0'));pickupSnd(c.ty.v);scene.remove(c.g);if(c.an){const a=c.an,k=c.ai;setTimeout(()=>anoCoin(a,k),90000)}if(c.in){const p=c.in;setTimeout(()=>inCoin(p),90000)}if(c.drop){coins.splice(i,1);i--}else coins[i]=mkCoin();continue}
+      if(d<1.7){if(!c.own&&window.coinGuest){netTake(c)}else{takeReward(c);removeCoin(c);i--;continue}}
       if(d<nd){nd=d;near=c}}
     pingT-=dt;if(near&&nd<12&&pingT<=0){const k=1-nd/12;pingT=.18+Math.pow(1-k,1.2)*1.1;const f=620+k*620+(near.ty.v>=10?380:near.ty.v>=5?190:0);
       tone(f,.1,'triangle',.028);tone(f*1.26,.1,'sine',.02,.11)}
@@ -1698,7 +1703,7 @@ mkBoar(BS,0x4a1f26,spotF(55,6));
 const _rs=respawn;respawn=function(b){if(b.ty.boss&&run&&b.dead)return;_rs(b)};
 /* 20 монет с босса */
 const _br=bearReward;bearReward=function(b){_br(b);if(!b.ty.boss)return;
- for(let i=0;i<20;i++){const a=i/20*6.283+rnd(0,.3),r=rnd(1.8,5),c=mkCoin({x:b.g.position.x+Math.cos(a)*r,z:b.g.position.z+Math.sin(a)*r},1);c.drop=true;coins.push(c)}
+ for(let i=0;i<20;i++){const a=i/20*6.283+rnd(0,.3),r=rnd(1.8,5),c=mkCoin({x:b.g.position.x+Math.cos(a)*r,z:b.g.position.z+Math.sin(a)*r},1);c.drop=c.own=true;coins.push(c)}
  toast('Босс убит! Из него высыпалось 20 монет','#ffd34a')};
 })();
 
@@ -1790,6 +1795,7 @@ function botModel(col,i){const g=new T.Group(),C=new T.Color(col),jacket=cloth(C
  m.g.position.set(p.x,hf(p.x,p.z),p.z);scene.add(m.g);
  bots.push(Object.assign(m,{col,spd:rnd(5,7),t:null,wait:rnd(0,2),ph:0,amp:0,tm:rnd(0,9),best:1e9,stuck:0,skip:null}));
 });
+window.bots=bots;
 const free=c=>!c.drop&&c.ty.v<10;
 function botsUpd(dt){
  for(const b of bots){const q=b.g.position;let sw=0;
@@ -1801,7 +1807,8 @@ function botsUpd(dt){
     b.t=list[Math.floor(Math.random()*list.length)]||null;b.best=1e9;b.stuck=0;
    }
    if(b.t){const dx=b.t.g.position.x-q.x,dz=b.t.g.position.z-q.z,d=Math.hypot(dx,dz);
-    if(d<1.5){const c=b.t;coins[coins.indexOf(c)]=mkCoin();scene.remove(c.g);c.g.traverse(o=>{if(o.isMesh)o.geometry.dispose()});b.t=null;b.wait=rnd(.6,2.5)}
+    if(d<1.5&&window.coinGuest){b.skip=b.t;b.t=null;b.wait=1}
+    else if(d<1.5){const c=b.t;coins[coins.indexOf(c)]=mkCoin();scene.remove(c.g);c.g.traverse(o=>{if(o.isMesh)o.geometry.dispose()});b.t=null;b.wait=rnd(.6,2.5)}
     else{
      if(d<b.best-.5){b.best=d;b.stuck=0}else b.stuck+=dt;
      /* застрял: обходим боком, потом берём другую монету */
@@ -2203,12 +2210,12 @@ function openChannel(){
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqZmxybGF1dHJzZmV3dHNyeGRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODMyMTcsImV4cCI6MjExMzM1OTIxN30.DkXalTu2Fr8efoAuVvx5RtEbqvhrSzy-bxufQkVoJW0'; // <-- ВСТАВЬ publishable (anon) key из Supabase. НЕ service_role!
 (()=>{
 if(!SB_KEY||!window.supabase)return;
-const sb=supabase.createClient(new URL(API_URL).origin,SB_KEY,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:10}}});
+const sb=supabase.createClient(new URL(API_URL).origin,SB_KEY,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:20}}});
 const MAX=5, me=Math.random().toString(36).slice(2,10);
 const u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{};
 const nick=String(u.username||u.first_name||('Stalker'+me.slice(0,4))).slice(0,16);
 const others=new Map();
-let ch=null,ready=false,busy=false,retryAt=0,lastSend=0,lastKey='';
+let host=null,joinedAt=0,seq=0,lastCoins=0,ch=null,ready=false,busy=false,retryAt=0,lastSend=0,lastKey='';
 
 function label(text){
   const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
@@ -2252,20 +2259,101 @@ function walk(o,dt){
   R.torso.rotation.set(.15*a,n*.07*a,0);
   R.torso.position.y=R.legL.position.y=R.legR.position.y=1.42}
 
-function leave(){ready=false;if(ch){sb.removeChannel(ch);ch=null}[...others.keys()].forEach(drop);lastKey=''}
+window.netTake=c=>{if(!c.id||Date.now()-(c.req||0)<1500)return;c.req=Date.now();ch.send({type:'broadcast',event:'take',payload:{id:c.id,by:me}})};
+function onTake({payload:d}){
+  if(!d||host!==me)return;const c=coins.find(c=>c.id===d.id&&!c.own),o=others.get(d.by);
+  if(!c||!o||Math.hypot(o.x-c.g.position.x,o.z-c.g.position.z)>8)return;
+  ch.send({type:'broadcast',event:'got',payload:{id:d.id,by:d.by}});removeCoin(c)}
+function onGot({payload:d}){
+  if(!d||host===me)return;const c=coins.find(c=>c.id===d.id);if(!c)return;
+  if(d.by===me)takeReward(c);removeCoin(c)}
+function sendCoins(){
+  const list=coins.filter(c=>!c.own).map(c=>{c.id=c.id||me+(++seq);
+    return [c.id,TY.indexOf(c.ty),+c.g.position.x.toFixed(1),+c.g.position.z.toFixed(1),c.drop?1:0,c.an?c.ai:-1,c.in?zz_IN.indexOf(c.in):-1]});
+  ch.send({type:'broadcast',event:'coins',payload:{from:me,list}})}
+function onCoins({payload:d}){
+  if(!d||d.from!==host||host===me||!Array.isArray(d.list))return;
+  const have=new Map(coins.filter(c=>c.id).map(c=>[c.id,c])),next=coins.filter(c=>c.own);
+  for(const [id,k,x,z,drop,ai,ii] of d.list){
+    let c=have.get(id);
+    if(c)have.delete(id);
+    else{if(!TY[k]||!Number.isFinite(x)||!Number.isFinite(z))continue;
+      c=mkCoin({x,z},k);c.id=id;c.drop=!!drop;
+      if(anos[ai]){c.an=anos[ai];c.ai=ai}
+      if(zz_IN[ii]){c.in=zz_IN[ii];c.g.children[2].visible=false}}
+    next.push(c)}
+  coins.forEach(c=>{if(!next.includes(c))scene.remove(c.g)});
+  coins.length=0;coins.push(...next)}
+
+/* ----- общие мобы ----- */
+let lastMobs=0;
+const dist=(a,x,z)=>Math.hypot(a.x-x,a.z-z);
+const send=(event,payload)=>{if(ready&&ch&&others.size)ch.send({type:'broadcast',event,payload})};
+const lists=()=>[bears,wolves,window.bots||[]];
+function killQuiet(m){m.hp=0;m.dead=true;m.dt=0;m.shown=false}
+/* урон: свой удар считается как раньше (награда добившему), остальным шлём цифру */
+const _hb=hurtBear,_hw=hurtWolf;
+hurtBear=(b,dmg)=>{_hb(b,dmg);send('hit',{t:0,i:bears.indexOf(b),dmg})};
+hurtWolf=(w,dmg)=>{_hw(w,dmg);send('hit',{t:1,i:wolves.indexOf(w),dmg})};
+function onHit({payload:d}){
+  const m=d&&(d.t?wolves:bears)[d.i];if(!m||m.dead||!(d.dmg>0&&d.dmg<500))return;
+  m.hp-=d.dmg;m.hit=.3;if(!d.t)m.shown=true;if(m.hp<=0)killQuiet(m)}
+/* хост ведёт всех мобов; гость ведёт только тех, к кому он ближе хоста */
+function mine(m,t){
+  if(host===me)return !(m.net&&Date.now()-m.net.at<1500);
+  if(t===2||!m.synced||m.dead)return false;
+  const h=others.get(host),p=m.g.position,d=dist(P.position,p.x,p.z);
+  return d<30&&(!h||d<dist(h,p.x,p.z))}
+function sendMobs(){
+  const list=[];
+  lists().forEach((a,t)=>a.forEach((m,i)=>{if(!mine(m,t))return;const p=m.g.position;
+    list.push([t,i,+p.x.toFixed(1),+p.z.toFixed(1),+m.g.rotation.y.toFixed(2),m.hp||0,m.dead?1:0])}));
+  if(list.length||host===me)send('mobs',{from:me,list,tod:host===me?tod:null})}
+function onMobs({payload:d}){
+  if(!d||!Array.isArray(d.list))return;
+  const s=others.get(d.from),fromHost=d.from===host;
+  if(fromHost&&Number.isFinite(d.tod)&&Math.abs(d.tod-tod)>.01)tod=d.tod;
+  for(const [t,i,x,z,r,hp,dead] of d.list){
+    const m=(lists()[t]||[])[i];if(!m||![x,z,r,hp].every(Number.isFinite))continue;
+    if(host===me){const p=m.g.position;if(!s||dist(s,x,z)>30||dist(s,x,z)>=dist(P.position,p.x,p.z))continue}
+    else if(fromHost){if(mine(m,t))continue}
+    else if(!s||dist(s,x,z)>=dist(P.position,x,z))continue;
+    if(t<2){
+      if(dead){if(!m.dead)killQuiet(m);m.net=null;continue}
+      if(m.dead){if(m.dt<6&&m.synced)continue;
+        if(t===0)respawn(m);else{m.dead=false;m.g.visible=true;m.g.rotation.z=0}
+        m.hp=hp}
+      else m.hp=Math.min(m.hp,hp);
+      if(!m.synced)m.g.position.set(x,hf(x,z),z)}
+    m.synced=true;const o=m.net&&Date.now()-m.net.at<1500?m.net:{};m.net=Object.assign(o,{x,z,r,at:Date.now()})}}
+function moveMobs(dt){
+  const k=1-Math.exp(-dt*8),now=Date.now();
+  lists().forEach((a,t)=>a.forEach(m=>{
+    const n=m.net;if(!n||now-n.at>1500||m.dead||(t<2&&mine(m,t)&&host!==me)){if(n)n.cx=undefined;return}
+    if(n.cx===undefined){const o=m.cur||m.g.position;n.cx=o.x;n.cz=o.z}
+    const step=Math.hypot(n.x-n.cx,n.z-n.cz);
+    if(step>15){n.cx=n.x;n.cz=n.z}else{n.cx+=(n.x-n.cx)*k;n.cz+=(n.z-n.cz)*k}
+    m.cur={x:n.cx,z:n.cz};
+    m.g.position.set(n.cx,hf(n.cx,n.cz),n.cz);m.g.rotation.y=n.r;
+    if(t<2&&step>.1){m.ph+=dt*8;const sw=Math.sin(m.ph)*.6;m.legs.forEach((l,j)=>l.rotation.x=(j===0||j===3)?sw:-sw)}}))}
+
+function leave(){[bears,wolves,window.bots||[]].forEach(a=>a.forEach(m=>{m.net=m.cur=null;m.synced=false}));host=null;window.coinGuest=false;ready=false;if(ch){sb.removeChannel(ch);ch=null}[...others.keys()].forEach(drop);lastKey=''}
 
 /* пробуем комнату n: если мы не в первой пятёрке по времени входа, идём в следующую */
 function tryRoom(n){
   return new Promise(done=>{
     const c=sb.channel('cs-room-'+n,{config:{presence:{key:me}}});
-    const joined=Date.now();let decided=false;
+    const joined=joinedAt=Date.now();let decided=false;
     const finish=v=>{if(decided)return;decided=true;clearTimeout(to);if(!v)sb.removeChannel(c);done(v)};
     const to=setTimeout(()=>finish(null),6000);
     c.on('broadcast',{event:'pos'},onPos);
+    c.on('broadcast',{event:'hit'},onHit);c.on('broadcast',{event:'mobs'},onMobs);c.on('broadcast',{event:'take'},onTake);c.on('broadcast',{event:'got'},onGot);c.on('broadcast',{event:'coins'},onCoins);
     c.on('presence',{event:'leave'},({key})=>drop(key));
     c.on('presence',{event:'sync'},()=>{
       const st=c.presenceState();if(!st[me])return;
       const order=Object.keys(st).sort((a,b)=>(st[a][0].t-st[b][0].t)||a.localeCompare(b));
+      const room=order.slice(0,MAX),away=k=>st[k][st[k].length-1].away;
+      host=room.find(k=>!away(k))||room[0];window.coinGuest=host!==me;
       finish(order.indexOf(me)<MAX?c:'full')});
     c.subscribe(s=>{if(s==='SUBSCRIBED')c.track({t:joined});else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')finish(null)});
   }).then(v=>{if(v==='full'){const c=sb.getChannels().find(c=>c.topic==='realtime:cs-room-'+n);if(c)return sb.removeChannel(c).then(()=>'full')}return v})}
@@ -2280,6 +2368,7 @@ async function join(){
   if(!ready)retryAt=Date.now()+10000;
   busy=false}
 
+document.addEventListener('visibilitychange',()=>{if(ch&&ready)ch.track({t:joinedAt,away:document.hidden})});
 let prev=performance.now();
 (function netTick(now){
   requestAnimationFrame(netTick);
@@ -2290,6 +2379,9 @@ let prev=performance.now();
     const d={id:me,n:nick,x:+P.position.x.toFixed(2),y:+P.position.y.toFixed(2),z:+P.position.z.toFixed(2),r:+P.rotation.y.toFixed(2)};
     const key=d.x+','+d.y+','+d.z+','+d.r;
     if(key!==lastKey||now-lastSend>1500){ch.send({type:'broadcast',event:'pos',payload:d});lastSend=now;lastKey=key}}
+  if(ready&&host===me&&others.size&&now-lastCoins>700){sendCoins();lastCoins=now}
+  if(ready&&now-lastMobs>330){sendMobs();lastMobs=now}
+  if(ready)moveMobs(dt);
   const k=1-Math.exp(-dt*10);
   others.forEach((o,id)=>{
     if(Date.now()-o.seen>8000){drop(id);return}
