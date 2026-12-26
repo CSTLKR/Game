@@ -281,6 +281,10 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
 #start .row{display:flex;gap:8px;justify-content:center;width:100%;max-width:360px}
 #start .row{flex-wrap:wrap}
 #start .row button{flex:1 1 40%}
+/* тёмный фон меню, чтобы текст читался */
+.scr{background:radial-gradient(120% 80% at 50% 0%,#12382fe0 0%,#070d10ec 60%,#05080af2 100%)}
+.scr p{color:#d5e6e2}
+#start #tot{color:#2fd1b5!important}
 </style>
 </head>
 <body>
@@ -298,6 +302,7 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
   <p id="tot" style="font-size:16px;color:#2fd1b5"></p><p id="qlist" style="font-size:14px;line-height:1.5;color:#cfe9e4"></p>
   <button id="go">В Зону</button>
   <div class="row"><button class="ghost" id="lbBtn">🏆 Лидеры</button>
+  <button class="ghost" id="abBtn" translate="no">ℹ️ Об игре</button>
   <button class="ghost" id="chBtn" onclick="openChannel()">📢 Наш канал</button>
   <button class="ghost" id="siteBtn" onclick="openSite()">🌐 Сайт проекта</button>
   <button class="ghost" id="walBtn" style="display:none">💳 Кошелёк Solana</button></div>
@@ -317,6 +322,37 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
   <button id="walSave">Сохранить</button>
   <button id="walBack" class="ghost">Назад</button>
 </div>
+<div class="scr" id="about" style="display:none" translate="no">
+  <h1 id="abTitle">Об игре</h1>
+  <div id="abText" style="width:min(360px,90vw);max-height:62vh;overflow-y:auto;touch-action:pan-y;text-align:left;font-size:14px;line-height:1.45;margin-bottom:12px"></div>
+  <button id="abBack">Назад</button>
+</div>
+<script>
+(()=>{
+const T={
+ru:['ℹ️ Об игре','Об игре','Назад',[
+['Играй, собирай Point и получай CSR',['CryptoStalker это игра криптопроекта с токеном CSR, который уже торгуется. Во время аирдропа накопленные Point будут конвертированы в CSR.']],
+['Что тебя ждёт',['Исследуй Зону, ищи токены Point и тайники по лучам света, обходи аномалии, переживай выбросы и отбивайся от зверей и боссов. Тебя ждут оружие с улучшениями, уровни, задания дня и таблица лидеров.']],
+['Как участвовать',['Играй через Telegram, чтобы прогресс сохранялся на сервере.','Собирай Point: ищи тайники, выполняй задания дня, побеждай боссов.','Перед аирдропом нужно будет указать публичный адрес кошелька Solana. Сделать это можно будет, когда админ откроет такую возможность.']],
+['Важно знать',['Дата аирдропа и курс конвертации будут объявлены в нашем канале. Цена CSR на рынке меняется и может как расти, так и падать, поэтому сумма в деньгах заранее не известна.','Игра никогда не просит seed-фразу или приватный ключ. Не сообщай их никому, даже тем, кто представляется командой проекта.']]]],
+en:['ℹ️ About','About the game','Back',[
+['Play, collect Point, get CSR',['CryptoStalker is a game by a crypto project whose CSR token is already trading. At the airdrop, the Point you have collected will be converted into CSR.']],
+['What to expect',['Explore the Zone, follow light beams to Point tokens and stashes, avoid anomalies, survive emissions and fight off beasts and bosses. There are upgradable weapons, levels, daily tasks and a leaderboard.']],
+['How to take part',['Play via Telegram so your progress is saved on the server.','Collect Point: find stashes, complete daily tasks, defeat bosses.','Before the airdrop you will need to submit your public Solana wallet address. You will be able to do this once the admin opens that option.']],
+['Good to know',['The airdrop date and conversion rate will be announced in our channel. The market price of CSR can go up or down, so the value in money is not known in advance.','The game never asks for your seed phrase or private key. Do not share them with anyone, even people claiming to be the project team.']]]],
+uk:['ℹ️ Про гру','Про гру','Назад',[
+['Грай, збирай Point та отримуй CSR',['CryptoStalker це гра криптопроєкту з токеном CSR, який уже торгується. Під час аірдропу накопичені Point буде конвертовано в CSR.']],
+['Що на тебе чекає',['Досліджуй Зону, шукай токени Point і схованки за променями світла, обходь аномалії, переживай викиди та відбивайся від звірів і босів. На тебе чекають зброя з покращеннями, рівні, завдання дня та таблиця лідерів.']],
+['Як брати участь',['Грай через Telegram, щоб прогрес зберігався на сервері.','Збирай Point: шукай схованки, виконуй завдання дня, перемагай босів.','Перед аірдропом потрібно буде вказати публічну адресу гаманця Solana. Зробити це можна буде, коли адмін відкриє таку можливість.']],
+['Важливо знати',['Дату аірдропу та курс конвертації оголосять у нашому каналі. Ціна CSR на ринку змінюється і може як зростати, так і падати, тому сума в грошах наперед невідома.','Гра ніколи не просить seed-фразу чи приватний ключ. Не повідомляй їх нікому, навіть тим, хто називає себе командою проєкту.']]]]};
+const g=id=>document.getElementById(id),t=T[document.documentElement.lang]||T.ru;
+g('abBtn').textContent=t[0];g('abTitle').textContent=t[1];g('abBack').textContent=t[2];
+for(const[h,ps]of t[3]){const e=document.createElement('h3');e.textContent=h;e.style.cssText='font-size:15px;color:#2fd1b5;margin:10px 0 4px';g('abText').appendChild(e);
+  for(const x of ps){const p=document.createElement('p');p.textContent=x;p.style.cssText='margin:0 0 6px;font-size:14px';g('abText').appendChild(p)}}
+g('abBtn').onclick=()=>{g('start').style.display='none';g('about').style.display='flex';g('abText').scrollTop=0};
+g('abBack').onclick=()=>{g('about').style.display='none';g('start').style.display='flex'};
+})();
+</script>
 <div class="scr" id="over" style="display:none">
   <h1>Костюм сгорел</h1>
   <p id="res"></p>
