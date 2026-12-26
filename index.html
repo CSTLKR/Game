@@ -186,7 +186,20 @@ const D=`КРИПТОБИРЖА|CRYPTO EXCHANGE|КРИПТОБІРЖА
 Ведьма через |Witch in |Відьма через 
 Жёлтые камыши|Yellow reeds|Жовті очерети
 Мёртвый лес|Dead forest|Мертвий ліс
-Зелёная топь|Green mire|Зелена драговина`.split('\n').map(l=>l.split('|'));
+Зелёная топь|Green mire|Зелена драговина
+НА БОЛОТА|TO THE SWAMP|НА БОЛОТА
+В ЗОНУ|TO THE ZONE|У ЗОНУ
+Едем на болота…|Heading to the swamp…|Їдемо на болота…
+Возвращаемся в Зону…|Returning to the Zone…|Повертаємося в Зону…
+Проводник: «Подбросить?» — |Guide: “Need a lift?” — |Провідник: «Підкинути?» — 
+Поехали в Зону|Ride to the Zone|Поїхали в Зону
+Поехали на болота|Ride to the swamp|Поїхали на болота
+Игрушка найдена: |Ornament found: |Іграшку знайдено: 
+Все игрушки у тебя! Отнеси их к ёлке 🎄|You have all the ornaments! Take them to the tree 🎄|Усі іграшки в тебе! Віднеси їх до ялинки 🎄
+🎄 Ёлка наряжена! +100 Point, +50 патронов, полное здоровье|🎄 The tree is decorated! +100 Point, +50 ammo, full health|🎄 Ялинку прикрашено! +100 Point, +50 набоїв, повне здоров'я
+Волк|Wolf|Вовк
+дн.|d.|дн.
+(ты)|(you)|(ти)`.split('\n').map(l=>l.split('|'));
 const C='А-Яа-яЁёІіЇїЄєҐґ',M=new Map(D.map(a=>[a[0],a[L==='en'?1:2]]));
 const esc=k=>(new RegExp('^['+C+']').test(k)?'(?<!['+C+'])':'')+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s+')+(new RegExp('['+C+']$').test(k)?'(?!['+C+'])':'');
 const RX=new RegExp([...M.keys()].sort((a,b)=>b.length-a.length).map(esc).join('|'),'g');
@@ -2327,8 +2340,8 @@ function streak(){const t=today();if(st.d>=t)return;
 streak();setInterval(()=>{if(!run&&!paused&&$('start').style.display!=='none'&&shown!==today()){shown=today();streak()}},30000);
 let shown=today();
 
-/* --- Крипто-кит: каждые 3 часа, окно 10 минут --- */
-const PER=108e5,WIN=6e5,MHP=600;
+/* --- Крипто-кит: каждый час, окно 10 минут --- */
+const PER=36e5,WIN=6e5,MHP=600;
 const lm=c=>new T.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.3});
 const W=new T.Group();W.visible=false;scene.add(W);
 const part=(g,m,x,y,z,sx,sy,sz)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.scale.set(sx||1,sy||1,sz||1);W.add(q);return q};
@@ -2393,8 +2406,8 @@ btn('📸 Похвастаться',$('over'),async()=>{
  const msg='Мой результат в Crypto Stalker: '+score+' Point. Обгонишь меня?';
  el('p','font-size:13px',p,'Картинку можно сохранить долгим нажатием');
  cv.toBlob(b=>{const file=new File([b],'cryptostalker.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]}))btn('Поделиться картинкой',p,()=>navigator.share({files:[file],text:msg+' '+BOT_URL}).catch(()=>{}));
-  if(tg&&BOT_URL)btn('Отправить ссылку',p,()=>tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(BOT_URL)+'&text='+encodeURIComponent(msg)));
+  if(navigator.canShare&&navigator.canShare({files:[file]}))btn('Поделиться картинкой',p,()=>navigator.share({files:[file],text:tr(msg)+' '+BOT_URL}).catch(()=>{}));
+  if(tg&&BOT_URL)btn('Отправить ссылку',p,()=>tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(BOT_URL)+'&text='+encodeURIComponent(tr(msg))));
   btn('Закрыть',p,()=>p.remove())})});
 })();
 </script>
@@ -2865,9 +2878,9 @@ let zNow=-1,zSnd=6;const zCol=new T.Color(),zTmp=new T.Color();
 function zoneUpd(dt){const p=P.position,w=zoneW(p.x,p.z),zn=zone(p.x,p.z),near=Math.min(1,Math.hypot(p.x-C,p.z-C)/50);zCol.setRGB(0,0,0);
   w.forEach((v,i)=>{zTmp.set(ZC[i]);zCol.r+=zTmp.r*v;zCol.g+=zTmp.g*v;zCol.b+=zTmp.b*v});zTmp.set(0x52634a);zCol.lerp(zTmp,1-near);
   zSnd-=dt;if(zSnd<=0){zSnd=rnd(5,10);[cricketSnd,crowSnd,owlSnd][zn]()}}
-/* ===== ведьма: каждые 3 часа на 10 минут, со сдвигом 1,5 часа от кита ===== */
+/* ===== ведьма: каждый час на 10 минут, со сдвигом 30 минут от кита ===== */
 const stoneMat=new T.MeshLambertMaterial({color:0xffffff,vertexColors:true});
-const WPER=3*36e5,WWIN=6e5,WHP=1200,wT=()=>Date.now()+WPER/2,wid=()=>Math.floor(wT()/WPER);
+const WPER=36e5,WWIN=6e5,WHP=1200,wT=()=>Date.now()+WPER/2,wid=()=>Math.floor(wT()/WPER);
 const wDone=()=>{try{return localStorage.getItem('cs_witch')===String(wid())}catch(e){return false}},wOpen=()=>wT()%WPER<WWIN&&!wDone();
 let wit=null,wBar=null,wCd=3,wTurn=0,wFx=[],wSaid=0;
 function mkWitch(){const L=[],add=(g,c,x,y,z,rx,ry,rz)=>L.push([g,c,mtx(x,y,z,1,1,1,rx||0,ry||0,rz||0),0]),
@@ -3343,7 +3356,7 @@ setInterval(()=>{
   if(!ready||!ch||!map||(!run&&!paused)){box.style.display='none';return}
   const r=map.getBoundingClientRect();box.style.display='block';
   const mb=$('menuBtn').getBoundingClientRect();box.style.top=(Math.max(r.bottom,mb.bottom)+8)+'px';box.style.right=Math.max(6,innerWidth-r.right)+'px';
-  const names=[nick+' (ты)',...[...others.values()].map(o=>o.name)],key=names.join('|');
+  const names=[nick+tr(' (ты)'),...[...others.values()].map(o=>o.name)],key=names.join('|');
   if(key===listKey)return;listKey=key;
   head.textContent='👥 '+names.length+'/'+MAX;
   ul.replaceChildren(...names.map(n=>{const d=document.createElement('div');d.textContent=n;
