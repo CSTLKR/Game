@@ -2464,6 +2464,9 @@ let last=performance.now();
  const left=PER-Date.now()%PER,f=n=>String(n|0).padStart(2,'0');
  timer.textContent=open()?'🐋 Крипто-кит сейчас в Зоне!':'🐋 Кит через '+f(left/36e5)+':'+f(left/6e4%60)+':'+f(left/1e3%60);
  if(!run){if(!paused&&on)off();return}
+  /* на болотах кита не видно: прячем шкалу, затемнение и атаки */
+  if(window.groundY){bar.style.display='none';dark.style.opacity=0;fx.forEach(f=>scene.remove(f.m));fx=[];return}
+  if(on){bar.style.display='block';dark.style.opacity=.3}
  if(!on){if(open())spawn();return}
  if(Date.now()%PER>=WIN){off();toast('Кит уплыл','#9fe8ff');return}
  clk+=dt;const x=Math.cos(clk*.25)*9,z=Math.sin(clk*.25)*9;
