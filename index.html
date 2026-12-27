@@ -106,6 +106,10 @@ const D=`КРИПТОБИРЖА|CRYPTO EXCHANGE|КРИПТОБІРЖА
 Неон|Neon|Неон
 Огонь|Fire|Вогонь
 Золото|Gold|Золото
+Позвать друга|Invite a friend|Покликати друга
+Бонус придёт, когда друг наберёт 100 Point|Bonus arrives when your friend scores 100 Point|Бонус прийде, коли друг набере 100 Point
+Приглашено друзей|Friends invited|Запрошено друзів
+получено|received|отримано
 Позвать друзей|Invite friends|Покликати друзів
 Я набрал|I scored|Я набрав
 в CryptoStalker. Залетай в Зону, аирдроп ждёт!|in CryptoStalker. Jump into the Zone, the airdrop awaits!|у CryptoStalker. Залітай у Зону, аірдроп чекає!
@@ -1439,7 +1443,7 @@ async function api(action,data,keep){
   if(!r.ok){const er=new Error(j.error||('http_'+r.status));er.code=j.error;throw er}
   return j}
 function showRefs(d){if(d.refs==null)return;let el=document.getElementById('refs');if(!el){el=document.createElement('p');el.id='refs';el.style.cssText='font-size:12px;color:#ffd34a';$('net').after(el)}
-  el.textContent='👥 '+(+d.refs||0)+' · +'+(+d.refBonus||0)+' Point'}
+  el.textContent=tr('Приглашено друзей')+': '+(+d.refs||0)+' · '+tr('получено')+': +'+(+d.refBonus||0)+' Point'}
 async function loadRefs(){if(!tg)return;try{const r=await fetch(API_URL.replace(/game$/,'swift-function'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})});if(r.ok)showRefs(await r.json())}catch(e){}}
 async function loadServer(){
   loadRefs();
@@ -1859,7 +1863,8 @@ const mk=(t,f)=>{const b=document.createElement('button');b.className='ghost';b.
 const spendable=()=>total-spent;
 const bD=mk('',()=>{if(dly.last===today())return;const s=nextStreak(),r=reward(s);dly={last:today(),streak:s};lset(K('dly'),dly);total+=r;saveTotal(r);try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')}catch(e){}ui()});
 const bU=mk('',()=>{if(up>=10||spendable()<UC())return;spent+=UC();up++;lset(K('sp'),spent);lset(K('up'),up);ui();showBest()});
-const bF=mk('📤 Позвать друзей',share);
+const bF=mk('📤 Позвать друга: +5000 Point',share);
+const rh=document.createElement('p');rh.textContent='Бонус придёт, когда друг наберёт 100 Point';rh.style.cssText='width:100%;margin:0;font-size:12px;color:#ffd34a;text-align:center';box.appendChild(rh);
 function link(){return BOT?('https://t.me/'+BOT+'?startapp=ref_'+uid):location.href.split('?')[0]}
 function share(){const u='https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent(tr('Я набрал '+total+' Point в CryptoStalker. Залетай в Зону, аирдроп ждёт!'));try{tg?tg.openTelegramLink(u):window.open(u,'_blank')}catch(e){window.open(u,'_blank')}}
 function ui(){const t=dly.last===today();bD.textContent=t?'🎁 Награда получена (серия '+dly.streak+')':'🎁 День '+nextStreak()+': +'+reward(nextStreak());bD.style.opacity=t?.5:1;
