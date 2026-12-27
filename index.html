@@ -95,7 +95,6 @@ const D=`КРИПТОБИРЖА|CRYPTO EXCHANGE|КРИПТОБІРЖА
 Средняя|Medium|Середня
 Высокая|High|Висока
 Костёр: безопасно, HP растёт быстрее|Campfire: safe, HP regenerates faster|Багаття: безпечно, HP росте швидше
-Тебя накрыл выброс|The blowout got you|Тебе накрив викид
 Медведь тебя достал|A bear got you|Ведмідь тебе дістав
 Волки тебя достали|The wolves got you|Вовки тебе дістали
 Собрано:|Collected:|Зібрано:
@@ -162,9 +161,6 @@ const D=`КРИПТОБИРЖА|CRYPTO EXCHANGE|КРИПТОБІРЖА
 Из укрытия не стреляют|No shooting from shelter|З укриття не стріляють
 Биржа|Exchange|Біржа
 Дом|House|Дім
-Выброс закончился|The blowout is over|Викид закінчився
-Выброс через|Blowout in|Викид через
-ВЫБРОС!|BLOWOUT!|ВИКИД!
 Ты в укрытии|You're in shelter|Ти в укритті
 Газовый пузырь!|Gas bubble!|Газова бульбашка!
 Трясина! Делай рывок!|Quagmire! Dash out!|Трясовина! Роби ривок!
@@ -332,12 +328,12 @@ button{font:inherit;font-size:20px;padding:14px 34px;background:var(--teal);colo
 const T={
 ru:['ℹ️ Об игре','Об игре','Назад',[
 ['Играй, собирай Point и получай CSR',['CryptoStalker это игра криптопроекта с токеном CSR, который уже торгуется. Во время аирдропа накопленные Point будут конвертированы в CSR.']],
-['Что тебя ждёт',['Исследуй Зону, ищи токены Point и тайники по лучам света, обходи аномалии, переживай выбросы и отбивайся от зверей и боссов. Тебя ждут оружие с улучшениями, уровни, задания дня и таблица лидеров.']],
+['Что тебя ждёт',['Исследуй Зону, ищи токены Point и тайники по лучам света, обходи аномалии и отбивайся от зверей и боссов. Тебя ждут оружие с улучшениями, уровни, задания дня и таблица лидеров.']],
 ['Как участвовать',['Играй через Telegram, чтобы прогресс сохранялся на сервере.','Собирай Point: ищи тайники, выполняй задания дня, побеждай боссов.','Перед аирдропом нужно будет указать публичный адрес кошелька Solana. Сделать это можно будет, когда админ откроет такую возможность.']],
 ['Важно знать',['Дата аирдропа и курс конвертации будут объявлены в нашем канале. Цена CSR на рынке меняется и может как расти, так и падать, поэтому сумма в деньгах заранее не известна.','Игра никогда не просит seed-фразу или приватный ключ. Не сообщай их никому, даже тем, кто представляется командой проекта.']]]],
 en:['ℹ️ About','About the game','Back',[
 ['Play, collect Point, get CSR',['CryptoStalker is a game by a crypto project whose CSR token is already trading. At the airdrop, the Point you have collected will be converted into CSR.']],
-['What to expect',['Explore the Zone, follow light beams to Point tokens and stashes, avoid anomalies, survive emissions and fight off beasts and bosses. There are upgradable weapons, levels, daily tasks and a leaderboard.']],
+['What to expect',['Explore the Zone, follow light beams to Point tokens and stashes, avoid anomalies, fight off beasts and bosses. There are upgradable weapons, levels, daily tasks and a leaderboard.']],
 ['How to take part',['Play via Telegram so your progress is saved on the server.','Collect Point: find stashes, complete daily tasks, defeat bosses.','Before the airdrop you will need to submit your public Solana wallet address. You will be able to do this once the admin opens that option.']],
 ['Good to know',['The airdrop date and conversion rate will be announced in our channel. The market price of CSR can go up or down, so the value in money is not known in advance.','The game never asks for your seed phrase or private key. Do not share them with anyone, even people claiming to be the project team.']]]],
 uk:['ℹ️ Про гру','Про гру','Назад',[
@@ -573,7 +569,8 @@ function zz_FM(k){if(zz_fm[k])return zz_fm[k];const s=zz_FS[k],lit=[];
   x.strokeStyle=s.f;x.lineWidth=3;x.strokeRect(px+8,py+10,48,44);x.beginPath();x.moveTo(px+32,py+10);x.lineTo(px+32,py+54);x.stroke();
   if(k=='panel'){x.fillStyle='#6d6a63';x.fillRect(px+4,py+55,56,5)}lit.push([px,py])}
   if(k=='panel')for(let i=0;i<500;i++){x.fillStyle=Math.random()<.5?'#00000012':'#ffffff0c';x.fillRect(Math.random()*128,Math.random()*128,2,6+Math.random()*12)}});
- const em=zz_cvs(128,128,x=>{x.fillStyle='#000';x.fillRect(0,0,128,128);x.fillStyle=s.l;lit.forEach(a=>{if(Math.random()<s.r)x.fillRect(a[0]+9,a[1]+11,46,42)})});
+ const em=zz_cvs(128,128,x=>{x.fillStyle='#000';x.fillRect(0,0,128,128);let n=0;lit.forEach(a=>{const on=Math.random()<s.r;n+=on;x.fillStyle=on?s.l:'#2b3b5c';x.fillRect(a[0]+9,a[1]+11,46,42)});
+    if(!n){x.fillStyle=s.l;x.fillRect(lit[1][0]+9,lit[1][1]+11,46,42)}}); /* тёмные окна слегка светятся, хотя бы одно горит */
  const m=new T.MeshLambertMaterial({map:zz_ctex(col),emissive:0xffffff,emissiveMap:zz_ctex(em),emissiveIntensity:0});zz_winMats.push(m);return zz_fm[k]=m}
 function zz_tbox(w,h,d,k,rc){w=Math.max(6,Math.round(w/6)*6);d=Math.max(6,Math.round(d/6)*6);h=Math.max(7.2,Math.round(h/7.2)*7.2);
  const g=zz_bx(w,h,d),uv=g.attributes.uv;for(let f=0;f<6;f++){if(f==2||f==3)continue;const fw=f<2?d:w;for(let i=0;i<4;i++){const n=f*4+i;uv.setXY(n,uv.getX(n)*fw/6,uv.getY(n)*h/7.2)}}
@@ -598,7 +595,10 @@ function zz_top(g,u,k){const W=u.w,D=u.d,H=u.h;
   [-.8,.8].forEach(a=>zz_box(g,.35,.06,2.4,0xeeeeee,-W/6+a,H+.57,-D/6));zz_box(g,1.6,.06,.35,0xeeeeee,-W/6,H+.57,-D/6)}
 }
 function zz_hirise(x,z,k,w,d,fl){const g=new T.Group(),ry=Math.floor(rnd(0,4))*Math.PI/2,t=zz_tbox(w,fl*3.6,d,k,k=='panel'?0x4a4a48:0x22292e),u=t.userData;
- zz_box(g,u.w+.6,5,u.d+.6,0x77756f,0,-2.2,0);t.position.y=u.h/2;g.add(t);zz_box(g,3.2,2.6,.4,0x2a2b2d,0,1.3,u.d/2+.1);zz_box(g,5,.25,1.6,0x555555,0,2.8,u.d/2+.7);zz_gear(g,u.h,u.w,u.d);zz_top(g,u,k);
+ zz_box(g,u.w+.6,5,u.d+.6,0x77756f,0,-2.2,0);t.position.y=u.h/2;g.add(t);const by=zz_base(x,z,Math.max(u.w,u.d)/2)+.1,dy=Math.min(0,Math.max(-4.4,Math.min(...[-1.6,0,1.6].map(e=>{const l=u.d/2+.5;return hf(x+e*Math.cos(ry)+l*Math.sin(ry),z-e*Math.sin(ry)+l*Math.cos(ry))}))-by)); /* вход стоит на земле */
+    {const R=Math.random;Math.random=csRandom; /* чтобы новые детали не сдвинули расстановку карты */
+    zz_box(g,3.2,2.6,.4,0x6b4a32,0,1.3+dy,u.d/2+.18);zz_box(g,.08,2.5,.06,0x2a1c12,0,1.3+dy,u.d/2+.4);
+    const lm=new T.Mesh(zz_bx(.8,.16,.3),new T.MeshBasicMaterial({color:0xffd890}));lm.position.set(0,2.6+dy,u.d/2+.55);g.add(lm);Math.random=R}zz_box(g,5,.25,1.6,0x555555,0,2.8+dy,u.d/2+.7);zz_gear(g,u.h,u.w,u.d);zz_top(g,u,k);
  if(k=='panel')zz_box(g,5,2.4,5,0x66645e,-u.w/4,u.h+1.2,0);g.position.set(x,zz_base(x,z,Math.max(u.w,u.d)/2)+.1,z);g.rotation.y=ry;scene.add(g);zz_addFoot(x,z,u.w,u.d,ry)}
 // --- машины
 const zz_glassM=new T.MeshLambertMaterial({color:0x26343b,emissive:0x04080a});
@@ -1796,7 +1796,7 @@ function loop(){
     $('warn').style.opacity=inA?0.5+0.3*Math.sin(time*20):Math.max(0,hurtT)*.6;hurtT-=dt*2;
     if(inA&&Math.random()<dt*8){beep(120,0.08);burst(2800,.05,.07,'highpass')}
     $('hp').style.width=Math.max(0,hp/maxHp()*100)+'%';$('hp').style.background=hp<35?'var(--red)':'var(--teal)';
-    if(hp<=0){run=false;try{localStorage.removeItem('cs_pos')}catch(e){}$('warn').style.opacity=0;$('over').querySelector('h1').textContent=lastDmg==='blow'?'Тебя накрыл выброс':lastDmg==='bear'?'Медведь тебя достал':lastDmg==='wolf'?'Волки тебя достали':'Костюм сгорел';
+    if(hp<=0){run=false;try{localStorage.removeItem('cs_pos')}catch(e){}$('warn').style.opacity=0;$('over').querySelector('h1').textContent=lastDmg==='bear'?'Медведь тебя достал':lastDmg==='wolf'?'Волки тебя достали':'Костюм сгорел';
       if(score>best){best=score;saveBest()}
       $('res').textContent='Собрано: '+score+' Point. Рекорд: '+best+' Point. Всего накоплено: '+total+' Point.';showBest();syncNow();$('over').style.display='flex';$('menuBtn').style.display='none';$('sprBtn').style.display=$('atkBtn').style.display=$('dgBtn').style.display='none';overSnd()}
     // coins
@@ -2152,47 +2152,22 @@ const _bu=bearsUpd;bearsUpd=function(dt){_bu(dt);for(const b of bears){if(b.dead
 })();
 </script>
 <script>
-/* ===== Выброс и укрытие в домах ===== */
+/* ===== Укрытие в домах ===== */
 (function(){
-const WARN=30,BLOW=12,DPS=18,calm=first=>first?150:378;
-let ph=0,t=calm(true),beat=0; /* ph: 0 тихо, 1 сирена, 2 выброс */
-const sky=document.createElement('div');sky.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 30%,#ff7a3055,#b00d1acc)';
-const bn=document.createElement('div');bn.style.cssText='position:fixed;left:50%;top:calc(var(--sat) + 76px);transform:translateX(-50%);pointer-events:none;display:none;white-space:nowrap;text-align:center;font-weight:700;font-size:15px;line-height:1.5;color:#fff;background:#7a0c12dd;border-radius:10px;padding:8px 14px';
-document.body.insertBefore(sky,$('toast'));document.body.appendChild(bn);
-const hide=()=>{bn.style.display='none';sky.style.opacity=0};
 /* кто в доме, того не достать; и стрелять из укрытия нельзя */
 const _dm=dmgPlayer;dmgPlayer=function(n,src,a){return inShelter||(src!=='whale'&&inSafe(P.position.x,P.position.z))?false:_dm(n,src,a)};
 const guard=f=>function(x,d){if(inShelter||inSafe(P.position.x,P.position.z)){toast('Из укрытия не стреляют','#9fb8b3');return}return f(x,d)};
 hurtBear=guard(hurtBear);hurtWolf=guard(hurtWolf);
 function pushOut(o){const p=o.g.position;for(const h of hlist){const dx=p.x-h.x,dz=p.z-h.z,d=Math.hypot(dx,dz)||1,m=h.d?Math.hypot(h.w,h.d)/2+1.2:h.w*.75+1.2;if(d<m){p.x=h.x+dx/d*m;p.z=h.z+dz/d*m}}}
 function pushSafe(o){const p=o.g.position,d=Math.hypot(p.x,p.z)||1;if(d<SAFE){p.x*=SAFE/d;p.z*=SAFE/d}}
-function guide(){let h=null,d=1e9;for(const q of window.blowList||hlist){const l=Math.hypot(q.x-P.position.x,q.z-P.position.z);if(l<d){d=l;h=q}}
- if(!h)return'';const dx=h.x-P.position.x,dz=h.z-P.position.z,a=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));
- return(h.ex?'Биржа':'Дом')+' <span style="display:inline-block;transform:rotate('+a+'rad)">⬆</span> '+Math.round(d)+' м'}
 const _wu=wolvesUpd;wolvesUpd=function(dt){
  inShelter=hlist.some(h=>inH(h,P.position));
  _wu(dt);
  bears.forEach(b=>{if(!b.dead){pushOut(b);pushSafe(b)}});wolves.forEach(w=>{if(!w.dead){pushOut(w);pushSafe(w)}});
- window.blowTick(dt);
  };
- window.blowTick=function(dt){window.blowPh=ph;t-=dt;beat-=dt;
- if(t<=0){
-  if(ph===0){ph=1;t=WARN;beat=0}
-  else if(ph===1){ph=2;t=BLOW;beat=0}
-  else{ph=0;t=calm();hide();toast('Выброс закончился','#2fd1b5')}
- }
- if(ph===0)return;
- bn.style.display='block';
- bn.innerHTML=(ph===1?'☢ Выброс через '+Math.ceil(t)+' с':'☢ ВЫБРОС! '+Math.ceil(t)+' с')+'<br>'+(inShelter?'Ты в укрытии':guide());
- if(ph===1){sky.style.opacity=.35*(1-t/WARN);if(beat<=0){beat=2;tone(420,.9,'sawtooth',.09,0,880);tone(880,.9,'sawtooth',.09,.9,420)}}
- else{sky.style.opacity=(inShelter?.3:.7)+.15*Math.random();shake=Math.max(shake,inShelter?.12:.35);
-  if(beat<=0){beat=.5+Math.random()*.5;if(!inShelter)buzz();burst(180,.7,.5,'lowpass')}
-  if(!inShelter){hp-=DPS*dt;hurtT=1;lastDmg='blow'}}
-};
-const _rb=resetBears;resetBears=function(){_rb();ph=0;t=calm(true);inShelter=false;hide()};
-setInterval(()=>{if(!run)hide()},300);
-/* дома на мини-карте, во время выброса мигают */
-const _mm=minimap;minimap=function(){_mm();const k=104/(WORLD*2);mm.fillStyle=ph&&Math.floor(Date.now()/300)%2?'#fff':'#4aa8ff';
+ const _rb=resetBears;resetBears=function(){_rb();inShelter=false};
+/* дома на мини-карте */
+const _mm=minimap;minimap=function(){_mm();const k=104/(WORLD*2);mm.fillStyle='#4aa8ff';
  hlist.forEach(h=>h.ex||mm.fillRect((h.x+WORLD)*k-2.5,(h.z+WORLD)*k-2.5,5,5))};
 })();
 </script>
@@ -3156,7 +3131,7 @@ function mkVod(){if(vodOk)return;const m=marks.find(m=>m.k===0);if(!m)return;vod
 function vodUpd(b,dt){const g=b.g,q=b.q,p=P.position;b.ph+=dt;
   b.rings.forEach((r,i)=>{const k=(b.ph*.35+i/3)%1;r.scale.setScalar(.5+k*3.8)});
   for(const o of b.balls){if(o.t<=0)continue;o.t-=dt;o.m.position.addScaledVector(o.v,dt);
-    if(o.m.position.distanceTo(new T.Vector3(p.x,p.y+1.4,p.z))<1.2){o.t=0;dmgPlayer(24,'sboar',{g:o.m})}if(o.t<=0)o.m.visible=false}
+    if(o.m.position.distanceTo(new T.Vector3(p.x,p.y+1.4,p.z))<1.2){o.t=0;dmgPlayer(8,'sboar',{g:o.m})}if(o.t<=0)o.m.visible=false}
   if(b.dead){if(b.dead<=20&&!b.down){b.down=1;b.dead=300}b.dead-=dt;b.up=Math.max(0,b.up-dt*.5);g.position.y=q.y-(1-b.up)*4;g.visible=b.up>0;if(b.dead<=0){b.dead=b.down=0;b.hp=400}return}
   const far=Math.hypot(p.x-q.x,p.z-q.z);
   if(far<26&&!b.hunt){b.hunt=1;roarSnd(.8)}if(far>35){b.hunt=0;b.hp=400}
@@ -3166,7 +3141,7 @@ function vodUpd(b,dt){const g=b.g,q=b.q,p=P.position;b.ph+=dt;
   if(b.up>=1&&b.hunt&&d>3&&Math.hypot(tx-q.x,tz-q.z)<22){g.position.x=tx;g.position.z=tz}
   g.position.y=q.y-(1-b.up)*4+Math.sin(b.ph*2)*.15;b.cd-=dt;b.shot-=dt;b.hit=Math.max(0,b.hit-dt);
   b.arms[0].rotation.x=Math.sin(b.ph*2)*.3;b.arms[1].rotation.x=b.cd>1.4?-2+(2-b.cd)*3:-.2;g.scale.setScalar(1.6*(1+b.hit*.15));
-  if(b.up>=1&&d<4&&b.cd<=0){b.cd=1.1;snarlSnd();dmgPlayer(36,'sboar',b)}
+  if(b.up>=1&&d<4&&b.cd<=0){b.cd=1.1;snarlSnd();dmgPlayer(12,'sboar',b)}
   if(b.up>=1&&b.hunt&&d>5&&b.shot<=0){b.shot=1.3;const o=b.balls.find(o=>o.t<=0);if(o){o.t=2.2;o.m.position.set(g.position.x,g.position.y+4,g.position.z);o.v.set(dx,p.y+1.4-o.m.position.y,dz).normalize().multiplyScalar(23);o.m.visible=true}}}
 function drownInit(){const list=(window.pools||[]).filter(q=>Math.hypot(q.x-PX,q.z-PZ)>25);
   for(let i=0;i<Math.min(12,list.length);i++){const q=list[Math.floor(i*list.length/12)%list.length],b=Object.assign(mkDrown(),{q,drown:1,t:{n:'Утопленник',hp:60,rew:6,sc:1},hp:60,dead:0,cd:0,up:0,ph:i,hit:0});
@@ -3185,7 +3160,7 @@ function drownUpd(dt){const p=P.position;mkVod();for(const b of drown){const g=b
   b.arms.forEach((l,i)=>{const s=i?1:-1;l.rotation.y=sl?-s*(b.cd-1.2)*2.5:Math.sin(b.ph+i*3)*.35;l.rotation.x=sl?0:-Math.max(0,Math.sin(b.ph+i*3))*.5});
   b.kick.forEach((l,i)=>l.rotation.y=Math.sin(b.ph+i*3)*.2);g.scale.setScalar(1.15*(1+b.hit*.3));g.visible=d<70;
   if(b.up>=1&&d<2.1&&b.cd<=0){b.cd=1.8;snarlSnd();dmgPlayer(6,'sboar',b);if(hp<=0){drownReset();return}}}}
-function drownReset(){for(const b of drown){b.hunt=b.up=b.dead=b.cd=0;b.hp=b.t.hp;b.g.visible=false;b.g.position.set(b.q.x,-1.3,b.q.z)}}
+function drownReset(){for(const b of drown){barOff(b);b.hunt=b.up=b.dead=b.cd=0;b.hp=b.t.hp;b.g.visible=false;b.g.position.set(b.q.x,-1.3,b.q.z)}}
 function swampBeasts(){
   drownInit();
   const bear=(n,hp,run,dmg,sc,rew)=>({n,hp,run,rush:run+3,dmg,sc,rew,reach:1.6+sc,q:'br'});
@@ -3270,14 +3245,14 @@ function swampMap(){const k=52/R,X=v=>52+(v-C)*k,Z=v=>52+(v-C)*k,hex=n=>'#'+n.to
   mm.lineWidth=1;mm.strokeStyle='#8a887c';mm.beginPath();mm.arc(52,52,51,0,7);mm.stroke();
   
   mm.save();mm.translate(X(P.position.x),Z(P.position.z));mm.rotate(-P.rotation.y);mm.fillStyle='#fff';mm.strokeStyle='#000';mm.beginPath();mm.moveTo(0,7);mm.lineTo(-4.5,-5);mm.lineTo(0,-2);mm.lineTo(4.5,-5);mm.closePath();mm.stroke();mm.fill();mm.restore();
-  shel.forEach(q=>sq(q.x,q.z,q.ex?6:4,window.blowPh&&Math.floor(Date.now()/300)%2?'#fff':q.ex?'#ff7ab0':'#4aa8ff'));
+  shel.forEach(q=>sq(q.x,q.z,q.ex?6:4,q.ex?'#ff7ab0':'#4aa8ff'));
   truckIcon(X(T2.x),Z(T2.z));
   if(window.swPlayers)window.swPlayers().forEach(o=>circ(o.x,o.z,3,'#4aa8ff'))}
 function enter(){if(!sw)seeded(build);else{boars.forEach(b=>{if(!(b.t&&b.t.boss&&b.dead))spawn(b)})}
   window.swScene=sw;P.getObjectByName('xmas').visible=false;
  inSw=true;cool=2;lesh.forEach(l=>{if(!l.dead){l.out=0;l.hp=220;l.g.visible=false}});flash();bears.forEach(b=>{b.shown=false;b.bar.style.display='none'});
- drownReset();sw.add(P,tracer,mzl,...shells.map(h=>h.q));window.groundY=swampHeight;window.aimLock=()=>aimPick(swTargets()).length>0;window.blowList=shel;stand();P.position.set(T2.x+.75,swampHeight(T2.x+.75,T2.z+4),T2.z+4);toast('Болота. Берегись зверей!','#b7e56a')}
-function leave(byTruck){if(!inSw)return;if(sBar)sBar.style.display='none';if(sw)wOff();inSw=false;cool=3;flash();scene.add(P,tracer,mzl,...shells.map(h=>h.q));window.groundY=null;window.aimLock=null;window.blowList=null;inShelter=false;P.getObjectByName('xmas').visible=true;boars.concat(lesh).forEach(barOff);const lx=byTruck?PX:0,lz=byTruck?PZ:12;stand();P.position.set(lx,hf(lx,lz),lz)}
+ drownReset();sw.add(P,tracer,mzl,...shells.map(h=>h.q));window.groundY=swampHeight;window.aimLock=()=>aimPick(swTargets()).length>0;stand();P.position.set(T2.x+.75,swampHeight(T2.x+.75,T2.z+4),T2.z+4);toast('Болота. Берегись зверей!','#b7e56a')}
+function leave(byTruck){if(!inSw)return;if(sBar)sBar.style.display='none';if(sw)wOff();inSw=false;cool=3;flash();scene.add(P,tracer,mzl,...shells.map(h=>h.q));window.groundY=null;window.aimLock=null;inShelter=false;P.getObjectByName('xmas').visible=true;boars.concat(lesh,drown).forEach(barOff);const lx=byTruck?PX:0,lz=byTruck?PZ:12;stand();P.position.set(lx,hf(lx,lz),lz)}
 
 function swTargets(){return boars.concat(lesh,drown,wit&&wit.g.visible?[wit]:[]).filter(b=>!b.dead&&b.g.visible&&!(b.leshy&&!b.out))}
 function fire(){if(inShelter){toast('Из укрытия не стреляют','#9fb8b3');atkCd=.4;return}if(ammo<WP.cost){toast('Нет патронов!','#e5484d');atkCd=.4;return}
@@ -3348,7 +3323,7 @@ function upd(dt){
    {const was=sup.map(m=>m.wait>0);supUpd(dt);sup.forEach((m,i)=>{if(!was[i]&&m.wait>0)tell({k:'sup',i})})}
   anomUpd(dt);searchUpd(dt,sp);witchUpd(dt);sbotsUpd(dt);
   night(dt);netUpd(dt);
-  shelUpd();window.blowTick(dt);
+  shelUpd();
   if(hp>0){hp=Math.min(maxHp(),hp+2*dt);if(hp<35){hbT-=dt;if(hbT<=0){hbT=.8;tone(70,.14,'sine',.28,0,40);tone(60,.14,'sine',.22,.2,35)}}}
   $('hp').style.width=Math.max(0,hp/maxHp()*100)+'%';$('hp').style.background=hp<35?'var(--red)':'var(--teal)';$('warn').style.opacity=Math.max(0,hurtT)*.6;
  tripUpd();
@@ -3364,7 +3339,7 @@ const _loop=loop;loop=function(){
  cool-=.016;
  tripUpd();
  _loop();
- if(title&&!run&&lastDmg==='blow')title=false;if(title&&!run){title=false;$('over').querySelector('h1').textContent='Звери тебя достали'}};
+ if(title&&!run){title=false;$('over').querySelector('h1').textContent='Звери тебя достали'}};
 const _dm=dmgPlayer;dmgPlayer=function(n,src,a){return inSw&&src!=='sboar'?false:_dm(n,src,a)};
 const _rb=resetBears;resetBears=function(){leave();boars.forEach(b=>{if(b.t.boss)b.dead=0});_rb()};
 const SID=Date.now();
