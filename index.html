@@ -983,9 +983,10 @@ const PM=(o,rim)=>{const m=new T.MeshPhongMaterial(Object.assign({shininess:8,sp
  m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <envmap_fragment>','#include <envmap_fragment>\noutgoingLight+=vec3(.20,.27,.30)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*'+rim.toFixed(2)+';')};
  m.customProgramCacheKey=()=>'rim'+rim;return m};
 const cloth=(c,r)=>{const t=noiseTex(c);return PM({map:t,bumpMap:t,bumpScale:.007},r)};
-const fab=cloth('#202327',1),fab2=cloth('#1a1c1f',.9),hoodM=cloth('#1d2024',1.15),
+const fab=cloth('#26282c',1.2),fab2=cloth('#1b1d20',1.1),hoodM=cloth('#222428',1.3),
  rub=PM({color:0x101113,shininess:22,specular:0x222222},.6),metal=PM({color:0x2c3136,shininess:55,specular:0x666a6e},.5),zip=PM({color:0x464c52,shininess:70,specular:0x888888},.2);
 hoodM.side=T.DoubleSide;
+const trim=cloth('#3a3e44',1.2),seam=PM({color:0x5b626a,shininess:12},.6);
 const add=(geo,m,x,y,z,par,rx,ry,rz)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,rz||0);(par||P).add(q);return q};
 /* гладкое тело вращения по профилю [радиус, высота] */
 const lat=(pts,m,x,y,z,par,sz,sx)=>{const q=add(new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),20),m,x,y,z,par);q.scale.set(sx||1,1,sz||1);return q};
@@ -997,7 +998,7 @@ const rb=(w,h,d,m,x,y,z,par,rx,ry,rz)=>{const b=Math.min(w,h,d)*.35,s=new T.Shap
 const ball=(r,m,x,y,z,sx,sy,sz,par)=>{const q=add(new T.SphereGeometry(r,16,12),m,x,y,z,par);q.scale.set(sx,sy,sz);return q};
 const tube=(pts,r,m,par)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],p[2]))),24,r,6),m,0,0,0,par);
 // куртка: плечи шире талии
-lat([[.001,1.5],[.33,1.5],[.325,1.62],[.31,1.74],[.35,1.92],[.41,2.12],[.43,2.24],[.37,2.34],[.2,2.42],[.001,2.44]],fab,0,0,0,null,.62);
+lat([[.001,1.5],[.31,1.5],[.29,1.62],[.275,1.76],[.34,1.94],[.42,2.13],[.45,2.25],[.39,2.34],[.19,2.4],[.001,2.42]],fab,0,0,0,null,.62);
 lat([[.335,1.5],[.345,1.53],[.33,1.57]],fab2,0,0,0,null,.64);
 // бёдра и ремень
 lat([[.001,1.24],[.2,1.28],[.29,1.4],[.3,1.54]],fab2,0,0,0,null,.66);
@@ -1008,56 +1009,72 @@ lat([[.17,2.36],[.155,2.46],[.14,2.56]],fab2,0,0,0,null,.9);
 tube([[-.34,2.2,-.17],[-.17,2.17,-.245],[0,2.16,-.262],[.17,2.17,-.245],[.34,2.2,-.17]],.012,rub);
 tube([[0,2.15,-.262],[0,1.9,-.225],[0,1.6,-.206]],.008,rub);
 [-1,1].forEach(k=>{
- rb(.2,.2,.055,fab,k*.175,2.04,.228,null,-.12,k*.3);rb(.215,.07,.07,fab2,k*.175,2.135,.232,null,-.12,k*.3);rb(.17,.014,.02,zip,k*.175,2.2,.24,null,-.12,k*.3);
- rb(.21,.22,.07,fab,k*.18,1.68,.19,null,0,k*.32);rb(.225,.075,.085,fab2,k*.18,1.79,.196,null,0,k*.32);ball(.018,metal,k*.194,1.78,.245,1,1,.6);
- rb(.2,.045,.13,fab2,k*.3,2.35,0,null,0,0,-k*.33)});
+ rb(.2,.2,.055,fab,k*.175,2.04,.228,null,-.12,k*.3);rb(.215,.07,.07,trim,k*.175,2.135,.232,null,-.12,k*.3);rb(.17,.014,.02,zip,k*.175,2.2,.24,null,-.12,k*.3);
+ rb(.21,.22,.07,fab,k*.18,1.68,.19,null,0,k*.32);rb(.225,.075,.085,trim,k*.18,1.79,.196,null,0,k*.32);ball(.018,metal,k*.194,1.78,.245,1,1,.6);
+  rb(.012,.14,.012,fab2,k*.175,2.02,.262,null,-.12,k*.3);rb(.012,.15,.012,fab2,k*.18,1.665,.23,null,0,k*.32);
+ rb(.22,.05,.15,trim,k*.3,2.35,0,null,0,0,-k*.33)});
 /* рюкзак */
-const pack=cloth('#4a5236',1),packD=cloth('#343a27',1);
-rb(.5,.62,.22,pack,0,1.91,-.37);rb(.46,.15,.25,packD,0,2.2,-.37);rb(.34,.24,.09,packD,0,1.76,-.5);
-rb(.26,.018,.02,zip,0,1.85,-.55);
-[-1,1].forEach(k=>{rb(.09,.3,.15,packD,k*.29,1.78,-.36);rb(.035,.4,.02,rub,k*.13,2.05,-.49);rb(.055,.045,.03,metal,k*.13,1.98,-.5);
- tube([[k*.19,2.22,-.29],[k*.21,2.43,-.15],[k*.21,2.45,.05],[k*.2,2.25,.22],[k*.21,1.95,.275],[k*.25,1.72,.23],[k*.31,1.66,-.05],[k*.22,1.66,-.3]],.028,rub)});
-rb(.4,.11,.13,rub,0,2.33,-.39);
+const pack=cloth('#2f3236',1.3),packD=cloth('#222427',1.2);
+rb(.5,.62,.24,pack,0,1.91,-.39);rb(.47,.16,.27,packD,0,2.2,-.39);rb(.36,.27,.1,packD,0,1.79,-.53);rb(.37,.05,.11,trim,0,1.92,-.535);
+tube([[-.15,1.88,-.59],[0,1.885,-.6],[.15,1.88,-.59]],.009,seam);tube([[-.23,2.14,-.525],[0,2.16,-.535],[.23,2.14,-.525]],.008,seam);
+/* скатка сверху */
+add(new T.CylinderGeometry(.085,.085,.56,16),fab,0,2.36,-.4,null,0,0,Math.PI/2);
+[-1,1].forEach(k=>{add(new T.TorusGeometry(.09,.014,8,18),rub,k*.16,2.36,-.4,null,0,Math.PI/2);
+  rb(.09,.3,.16,packD,k*.29,1.77,-.38);rb(.1,.055,.17,trim,k*.29,1.93,-.38);
+  rb(.04,.5,.025,rub,k*.14,1.98,-.52);rb(.06,.05,.035,metal,k*.14,2.06,-.535);
+  tube([[k*.19,2.24,-.29],[k*.21,2.43,-.15],[k*.21,2.45,.05],[k*.2,2.26,.24],[k*.22,1.96,.28],[k*.25,1.72,.23],[k*.31,1.66,-.05],[k*.22,1.66,-.3]],.028,rub)});
+/* спина: кокетка, карманы, швы, ремень с подсумками */
+rb(.5,.15,.05,trim,0,2.2,-.253,null,.12);tube([[-.33,2.11,-.19],[-.15,2.1,-.262],[0,2.095,-.272],[.15,2.1,-.262],[.33,2.11,-.19]],.009,seam);
+[-1,1].forEach(k=>{rb(.17,.17,.05,fab2,k*.12,1.77,-.19);rb(.185,.06,.065,trim,k*.12,1.855,-.198);ball(.017,metal,k*.12,1.84,-.235,1,1,.6);
+  tube([[k*.2,2.09,-.238],[k*.15,1.9,-.205],[k*.15,1.62,-.19],[k*.17,1.52,-.2]],.008,seam);
+  tube([[k*.11,2.4,-.11],[k*.27,2.355,-.13],[k*.41,2.27,-.1]],.008,seam)});
+lat([[.318,1.49],[.33,1.53],[.308,1.57]],rub,0,0,0,null,.66);
+[-.19,0,.19].forEach(x=>{const z=x?-.215:-.235;rb(.13,.13,.09,fab2,x,1.47,z);rb(.14,.05,.1,trim,x,1.525,z);rb(.03,.035,.02,metal,x,1.49,z-.055)});
 function arm(k){const g=new T.Group();g.position.set(k*.47,2.22,0);
- lat([[.001,-.5],[.105,-.47],[.125,-.3],[.15,-.08],[.145,.04],[.1,.11],[.001,.13]],fab,0,0,0,g);
- rb(.045,.2,.17,fab2,k*.142,-.16,0,g);rb(.055,.055,.18,fab,k*.148,-.07,0,g);
+ lat([[.001,-.5],[.082,-.47],[.095,-.3],[.118,-.08],[.128,.04],[.09,.1],[.001,.12]],fab,0,0,0,g);
+ rb(.045,.2,.15,fab2,k*.11,-.16,0,g);rb(.055,.055,.16,trim,k*.116,-.07,0,g);rb(.13,.15,.04,trim,0,-.44,-.085,g);tube([[0,.05,-.125],[0,-.1,-.122],[0,-.3,-.1],[0,-.45,-.085]],.008,seam,g);
  const f=new T.Group();f.position.set(0,-.48,0);f.rotation.x=-.22;g.add(f);
- ball(.11,fab,0,0,0,1,1,1,f);lat([[.085,-.4],[.1,-.3],[.118,-.13],[.108,.02]],fab,0,0,0,f);
- lat([[.09,-.43],[.098,-.4],[.092,-.35]],fab2,0,0,0,f);rb(.09,.05,.03,rub,0,-.39,.09,f);
+ ball(.083,fab,0,0,0,1,1,1,f);lat([[.063,-.4],[.072,-.3],[.095,-.13],[.083,.02]],fab,0,0,0,f);
+ lat([[.072,-.43],[.082,-.4],[.074,-.35]],fab2,0,0,0,f);rb(.09,.05,.03,rub,0,-.39,.09,f);
  // перчатка с пальцами и защитой костяшек
  rb(.09,.15,.13,rub,0,-.5,0,f);
  for(let i=0;i<4;i++){const z=-.048+i*.032;tube([[0,-.56,z],[0,-.62,z],[-k*.02,-.665,z]],.017,rub,f);ball(.022,metal,k*.046,-.56,z,.6,1,1,f)}
  tube([[-k*.02,-.47,.055],[-k*.045,-.53,.09],[-k*.05,-.58,.09]],.022,rub,f);
  P.add(g);return g}
 const armL=arm(-1),armR=arm(1);
-function leg(k){const g=new T.Group();g.position.set(k*.17,1.42,0);
+function leg(k){const g=new T.Group();g.position.set(k*.19,1.42,0);
  lat([[.001,-.76],[.12,-.72],[.135,-.55],[.165,-.25],[.175,-.05],[.13,.09],[.001,.11]],fab2,0,0,0,g);
  // боковой карман-карго
- rb(.08,.26,.19,fab2,k*.165,-.4,0,g);rb(.095,.075,.21,fab,k*.17,-.28,0,g);
+ rb(.08,.26,.19,fab2,k*.165,-.4,0,g);rb(.095,.075,.21,trim,k*.17,-.28,0,g);
  if(k<0){lat([[.158,-.42],[.162,-.39],[.158,-.36]],rub,0,0,0,g);rb(.11,.05,.03,metal,0,-.39,.165,g)}
  const sh=new T.Group();sh.position.set(0,-.7,0);g.add(sh);
  ball(.128,fab2,0,0,0,1,1,1,sh);lat([[.115,-.44],[.135,-.4],[.112,-.34],[.138,-.27],[.125,-.14],[.13,0]],fab2,0,0,0,sh);
- rb(.17,.24,.05,fab,0,-.03,.108,sh);
+ rb(.17,.24,.05,trim,0,-.03,.108,sh);
  // берцы: голенище, носок, подошва, шнуровка
  lat([[.104,-.64],[.11,-.54],[.122,-.42],[.114,-.4]],rub,0,0,0,sh);
- rb(.2,.12,.34,rub,0,-.625,.07,sh);ball(.1,rub,0,-.64,.2,1,.72,1.05,sh);rb(.225,.055,.43,metal,0,-.69,.078,sh);
+ rb(.2,.12,.34,rub,0,-.625,.07,sh);ball(.1,rub,0,-.64,.2,1,.72,1.05,sh);rb(.215,.055,.4,rub,0,-.69,.078,sh);
  for(let i=0;i<4;i++)rb(.1,.016,.02,zip,0,-.43-i*.048,.118-i*.002,sh);
- g.userData.sh=sh;P.add(g);return g}
+ for(let i=0;i<4;i++){const y=-.43-i*.048;[-1,1].forEach(d=>tube([[-.05*d,y,.122],[0,y-.022,.132],[.05*d,y-.044,.124]],.006,metal,sh))}
+  rb(.14,.15,.04,fab,0,-.28,-.15,g);rb(.15,.045,.05,trim,0,-.2,-.155,g);
+  tube([[0,-.05,-.178],[0,-.14,-.175]],.007,seam,g);
+  lat([[.14,-.2],[.146,-.17],[.138,-.14]],rub,0,0,0,sh);rb(.05,.05,.03,metal,k*.1,-.17,-.11,sh);
+  rb(.11,.2,.03,trim,0,-.52,-.112,sh);rb(.205,.05,.05,trim,0,-.62,-.105,sh);
+  g.userData.sh=sh;P.add(g);return g}
 const legL=leg(-1),legR=leg(1);
 // капюшон с вырезом для лица
 const HY=2.77;
 ball(.2,rub,0,HY-.02,0,1,1.15,1,P);
 /* капюшон: острая макушка, козырёк над лицом, расширение к плечам */
-const HR=.28,OP=.9,shp=(x,y,z)=>{const ny=y/HR,nz=z/HR;return[x*(1+Math.max(0,-ny)*.5),y*(ny>0?.97:1.2),z*(nz<0?1.02:1.12)+Math.max(0,ny)*Math.max(0,nz)*.04]};
+const HR=.28,OP=.9,shp=(x,y,z)=>{const ny=y/HR,nz=z/HR;const t=Math.max(0,ny);return[x*(1+Math.max(0,-ny)*.35)*(1-t*t*.16),y*(ny>0?.97+t*t*t*.16:1.2),z*(nz<0?1.02:1.12)+Math.max(0,ny)*Math.max(0,nz)*.04]};
 {const g=new T.SphereGeometry(HR,32,22,Math.PI/2+OP,Math.PI*2-2*OP,0,2.7),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...shp(p.getX(i),p.getY(i),p.getZ(i)));g.computeVertexNormals();add(g,hoodM,0,HY,-.015)}
 {const side=a=>{const l=[];for(let i=1;i<=12;i++){const th=i/12*2.68,ph=Math.PI/2+a*OP,v=shp(-Math.cos(ph)*Math.sin(th)*HR,Math.cos(th)*HR,Math.sin(ph)*Math.sin(th)*HR);l.push([v[0],HY+v[1],-.015+v[2]])}return l},top=shp(0,HR,0);
  tube(side(-1).reverse().concat([[0,HY+top[1]-.005,.03]],side(1)),.011,hoodM)}
-tube([[0,HY+.273,-.015],[0,HY+.19,-.215],[0,HY,-.303],[0,HY-.17,-.258]],.005,rub);
-lat([[.19,2.62],[.24,2.52],[.32,2.41],[.4,2.29]],hoodM,0,0,-.045,null,.7);
+tube([[0,HY+.273,-.015],[0,HY+.19,-.215],[0,HY,-.303],[0,HY-.17,-.258]],.009,seam);
+lat([[.17,2.62],[.19,2.5],[.235,2.41],[.27,2.35]],hoodM,0,0,-.045,null,.7);
 // визор со свечами и респиратор
 const vc=document.createElement('canvas');vc.width=256;vc.height=96;
-(function(){const x=vc.getContext('2d');x.fillStyle='#06262b';x.fillRect(0,0,256,96);
- for(let i=0;i<17;i++){const up=Math.random()>.35,h=14+Math.random()*34,y=14+Math.random()*34;x.fillStyle=up?'#37e0b0':'#e0555a';x.fillRect(10+i*14,y,7,h);x.fillRect(13+i*14,y-9,1.5,h+18)}})();
+(function(){const x=vc.getContext('2d');x.fillStyle='#051b20';x.fillRect(0,0,256,96);
+  [50,58,44,54,62,48,56,40,52,34,46,58,38,28,44,36,50].forEach((y,i)=>{x.fillStyle=i%5==2||i%7==5?'#8c2f38':'#2a9d8a';const h=16+(i*7)%22;x.fillRect(28+i*12,y-h/2+6,5,h);x.fillRect(30+i*12,y-h/2-1,1,h+14)})})();
 add(new T.CylinderGeometry(.205,.19,.17,24,1,true,-1.05,2.1),new T.MeshBasicMaterial({map:new T.CanvasTexture(vc)}),0,HY+.035,.025);
 tube([[-.18,HY+.11,.125],[-.1,HY+.13,.205],[0,HY+.125,.232],[.1,HY+.13,.205],[.18,HY+.11,.125]],.016,metal);
 ball(.15,rub,0,HY-.11,.13,1.15,.72,.85,P);
@@ -1741,7 +1758,7 @@ function heroAnim(dt,sp,sprint){
      mix(legL.userData.sh,.3+1.6*Math.max(0,-c));mix(legR.userData.sh,.3+1.6*Math.max(0,c));
      const bob=.11*r*Math.abs(n);torso.position.y=legL.position.y=legR.position.y=1.42+bob}
     shellUpd(dt);armL.rotation.x-=.4*recK;torso.rotation.x-=.012*recK;
-    pHit=Math.max(0,pHit-dt);{const pf=pHit/.4;[fab,fab2,rub,metal,zip,hoodM,pack,packD].forEach(m=>m.emissive.setRGB(pf*.85,pf*.05,pf*.05));if(pHit>0){armR.rotation.x-=pf*1.1;if(atkT<=0)armL.rotation.x-=pf*1.1;P.scale.set(1+pf*.07,1-pf*.09,1+pf*.07)}else P.scale.set(1,1,1)}
+    pHit=Math.max(0,pHit-dt);{const pf=pHit/.4;[fab,fab2,trim,seam,rub,metal,zip,hoodM,pack,packD].forEach(m=>m.emissive.setRGB(pf*.85,pf*.05,pf*.05));if(pHit>0){armR.rotation.x-=pf*1.1;if(atkT<=0)armL.rotation.x-=pf*1.1;P.scale.set(1+pf*.07,1-pf*.09,1+pf*.07)}else P.scale.set(1,1,1)}
     if(dodgeT>0){const q=Math.sin(dodgeT/.32*Math.PI);P.scale.set(1+.12*q,1-.38*q,1+.12*q);legL.rotation.x=-1.2*q;legR.rotation.x=1.2*q;armL.rotation.x=armR.rotation.x=-1.3*q}
     }
 function loop(){
